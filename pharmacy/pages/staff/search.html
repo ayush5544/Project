@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PharmaTrack – Search Medicine</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="brand-icon">💊</div><div><div class="brand-name">PharmaTrack</div><div class="brand-role">Staff Panel</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item" href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+      <div class="nav-section-label">Operations</div>
+      <a class="nav-item" href="billing.html"><span class="nav-icon">🧾</span> Billing</a>
+      <a class="nav-item" href="sales.html"><span class="nav-icon">📊</span> Sales Management</a>
+      <a class="nav-item active"><span class="nav-icon">🔍</span> Search Medicine</a>
+      <a class="nav-item" href="daily-sales.html"><span class="nav-icon">📅</span> Daily Sales</a>
+    </nav>
+    <div class="sidebar-footer"><a class="nav-item" href="../admin/login.html" style="color:var(--danger)"><span class="nav-icon">🚪</span> Logout</a></div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-title">Search Medicine</div>
+      <div class="topbar-actions"><div class="avatar">PR</div></div>
+    </header>
+
+    <div class="page-content">
+      <!-- Hero Search -->
+      <div style="background:linear-gradient(135deg,var(--primary-dark),var(--primary));border-radius:var(--radius-lg);padding:36px;margin-bottom:24px;text-align:center;color:#fff;">
+        <div style="font-family:var(--font-display);font-size:1.6rem;font-weight:700;margin-bottom:8px">🔍 Medicine Finder</div>
+        <div style="opacity:.8;margin-bottom:24px">Search by name, batch number, category, or manufacturer</div>
+        <div style="max-width:560px;margin:0 auto;position:relative;">
+          <div style="display:flex;align-items:center;background:#fff;border-radius:var(--radius);padding:12px 18px;gap:12px;box-shadow:0 4px 20px rgba(0,0,0,.15)">
+            <span style="font-size:1.2rem">💊</span>
+            <input type="text" id="heroSearch" placeholder="Type medicine name, e.g. Paracetamol..." 
+              style="border:none;outline:none;font-size:1rem;color:var(--text-primary);flex:1;" oninput="doSearch()">
+            <button onclick="doSearch()" style="background:var(--primary);color:#fff;border:none;border-radius:8px;padding:8px 18px;font-weight:600;cursor:pointer">Search</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="card mb-3">
+        <div class="card-body" style="padding:16px 20px">
+          <div class="flex gap-2 flex-wrap items-center">
+            <span style="font-size:.85rem;font-weight:600;color:var(--text-muted)">Filter by:</span>
+            <select class="form-control" id="catFilter" style="width:160px" onchange="doSearch()">
+              <option value="">All Categories</option>
+              <option>Analgesic</option><option>Antibiotic</option><option>Antidiabetic</option>
+              <option>Cardiac</option><option>Antacid</option><option>Antihistamine</option><option>Supplement</option>
+            </select>
+            <select class="form-control" id="stockFilter" style="width:160px" onchange="doSearch()">
+              <option value="">All Stock Status</option>
+              <option value="available">Available</option>
+              <option value="low">Low Stock</option>
+              <option value="out">Out of Stock</option>
+            </select>
+            <select class="form-control" id="sortBy" style="width:160px" onchange="doSearch()">
+              <option value="">Sort by Default</option>
+              <option value="name">Name A-Z</option>
+              <option value="stock">Stock ↓</option>
+              <option value="price">Price ↑</option>
+              <option value="expiry">Expiry</option>
+            </select>
+            <button class="btn btn-outline btn-sm" onclick="clearFilters()">✕ Clear</button>
+            <span id="resultCount" style="margin-left:auto;font-size:.85rem;color:var(--text-muted)"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Grid -->
+      <div id="resultsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;"></div>
+      <div id="noResults" class="hidden" style="text-align:center;padding:60px;color:var(--text-muted);">
+        <div style="font-size:3rem;margin-bottom:16px">🔍</div>
+        <div style="font-size:1.1rem;font-weight:600;margin-bottom:8px">No medicines found</div>
+        <div>Try adjusting your search or filters</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="medDetailModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header"><div class="modal-title" id="detailTitle">Medicine Info</div><button class="modal-close" onclick="closeModal('medDetailModal')">✕</button></div>
+    <div class="modal-body" id="detailBody"></div>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+function doSearch() {
+  const q = document.getElementById('heroSearch').value.toLowerCase();
+  const cat = document.getElementById('catFilter').value;
+  const stockF = document.getElementById('stockFilter').value;
+  const sort = document.getElementById('sortBy').value;
+
+  let data = [...PharmacyDB.medicines];
+  if (q) data = data.filter(m => m.name.toLowerCase().includes(q) || m.batch.toLowerCase().includes(q) || m.manufacturer.toLowerCase().includes(q));
+  if (cat) data = data.filter(m => m.category === cat);
+  if (stockF === 'available') data = data.filter(m => m.qty > m.minQty);
+  else if (stockF === 'low') data = data.filter(m => m.qty > 0 && m.qty <= m.minQty);
+  else if (stockF === 'out') data = data.filter(m => m.qty === 0);
+  if (sort === 'name') data.sort((a,b) => a.name.localeCompare(b.name));
+  else if (sort === 'stock') data.sort((a,b) => b.qty - a.qty);
+  else if (sort === 'price') data.sort((a,b) => a.mrp - b.mrp);
+  else if (sort === 'expiry') data.sort((a,b) => new Date(a.expiry) - new Date(b.expiry));
+
+  document.getElementById('resultCount').textContent = `${data.length} result${data.length!==1?'s':''}`;
+  renderResults(data);
+}
+
+function renderResults(data) {
+  const grid = document.getElementById('resultsGrid');
+  const noRes = document.getElementById('noResults');
+  if (!data.length) { grid.innerHTML = ''; noRes.classList.remove('hidden'); return; }
+  noRes.classList.add('hidden');
+  const today = new Date(); const in30 = new Date(); in30.setDate(in30.getDate()+30);
+
+  grid.innerHTML = data.map(m => {
+    const isLow = m.qty <= m.minQty && m.qty > 0;
+    const isOut = m.qty === 0;
+    const isExp = new Date(m.expiry) <= in30;
+    const stockColor = isOut ? 'var(--danger)' : isLow ? 'var(--warning)' : 'var(--primary)';
+    const stockLabel = isOut ? 'Out of Stock' : isLow ? 'Low Stock' : 'In Stock';
+    const stockBadge = isOut ? 'badge-danger' : isLow ? 'badge-warning' : 'badge-success';
+
+    return `<div class="card" style="padding:18px;cursor:pointer;transition:transform .2s" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''" onclick="showDetail('${m.id}')">
+      <div class="flex justify-between items-center mb-2">
+        <span class="badge badge-info">${m.category}</span>
+        <span class="badge ${stockBadge}">${stockLabel}</span>
+      </div>
+      <div style="font-family:var(--font-display);font-weight:700;font-size:.95rem;margin-bottom:4px;color:var(--text-primary)">${m.name}</div>
+      <div style="font-size:.78rem;color:var(--text-muted);margin-bottom:12px">${m.manufacturer} · Batch: ${m.batch}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <div style="padding:8px;background:var(--surface2);border-radius:6px;text-align:center">
+          <div class="text-xs text-muted">Stock</div>
+          <div style="font-weight:700;font-size:1.1rem;color:${stockColor}">${m.qty}</div>
+        </div>
+        <div style="padding:8px;background:var(--surface2);border-radius:6px;text-align:center">
+          <div class="text-xs text-muted">MRP</div>
+          <div style="font-weight:700;font-size:1.1rem;color:var(--primary)">${formatCurrency(m.mrp)}</div>
+        </div>
+      </div>
+      <div style="font-size:.78rem;color:${isExp?'var(--danger)':'var(--text-muted)'}">
+        ${isExp?'⚠️ ':''}Expires: ${formatDate(m.expiry)}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showDetail(id) {
+  const m = PharmacyDB.medicines.find(x => x.id === id);
+  document.getElementById('detailTitle').textContent = m.name;
+  document.getElementById('detailBody').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+      ${[['Medicine ID',m.id],['Category',m.category],['Manufacturer',m.manufacturer],
+         ['Supplier',m.supplier],['Batch No.',m.batch],['Expiry Date',formatDate(m.expiry)],
+         ['Current Stock',m.qty+' units'],['Min Level',m.minQty+' units'],
+         ['MRP',formatCurrency(m.mrp)],['Cost Price',formatCurrency(m.cp)]].map(([k,v])=>`
+        <div style="padding:10px;background:var(--surface2);border-radius:8px">
+          <div class="text-xs text-muted">${k}</div>
+          <div class="font-bold mt-1">${v}</div>
+        </div>`).join('')}
+    </div>
+    <div style="padding:12px;background:var(--accent-light);border-radius:8px;margin-bottom:16px">
+      <div style="font-size:.85rem;color:var(--primary);font-weight:600">📊 Profit Margin</div>
+      <div style="font-size:1.2rem;font-weight:700;color:var(--primary)">${((m.mrp-m.cp)/m.mrp*100).toFixed(1)}%</div>
+    </div>
+    <div class="flex gap-1">
+      <button class="btn btn-outline w-full" style="justify-content:center" onclick="closeModal('medDetailModal')">Close</button>
+      <button class="btn btn-primary w-full" style="justify-content:center" onclick="window.location.href='billing.html';showToast('Add to billing','info')">+ Add to Bill</button>
+    </div>`;
+  openModal('medDetailModal');
+}
+
+function clearFilters() {
+  document.getElementById('heroSearch').value = '';
+  document.getElementById('catFilter').value = '';
+  document.getElementById('stockFilter').value = '';
+  document.getElementById('sortBy').value = '';
+  doSearch();
+}
+
+doSearch();
+</script>
+</body>
+</html>

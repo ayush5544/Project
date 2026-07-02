@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PharmaTrack – Manage Medicine</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">💊</div>
+      <div><div class="brand-name">PharmaTrack</div><div class="brand-role">Admin Panel</div></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item" href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+      <div class="nav-section-label">Management</div>
+      <a class="nav-item active"><span class="nav-icon">💊</span> Manage Medicine</a>
+      <a class="nav-item" href="staff.html"><span class="nav-icon">👥</span> Manage Staff</a>
+      <a class="nav-item" href="supplier.html"><span class="nav-icon">🚛</span> Manage Supplier</a>
+      <a class="nav-item" href="reports.html"><span class="nav-icon">📊</span> Reports</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a class="nav-item" href="../admin/login.html" style="color:var(--danger)"><span class="nav-icon">🚪</span> Logout</a>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-title">Manage Medicine</div>
+      <div class="topbar-search">
+        <span>🔍</span><input type="text" id="searchInput" placeholder="Search medicine, batch..." oninput="filterMedicines()">
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn">🔔<span class="notif-dot"></span></button>
+        <div class="avatar">AD</div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- Stats Row -->
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px;">
+        <div class="stat-card">
+          <div class="stat-header"><div class="stat-label">Total SKUs</div><div class="stat-icon green-icon">💊</div></div>
+          <div class="stat-value">847</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><div class="stat-label">Low Stock</div><div class="stat-icon red-icon">⚠️</div></div>
+          <div class="stat-value" style="color:var(--danger)">12</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><div class="stat-label">Expiring Soon</div><div class="stat-icon orange-icon">📅</div></div>
+          <div class="stat-value" style="color:var(--warning)">5</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><div class="stat-label">Stock Value</div><div class="stat-icon blue-icon">💰</div></div>
+          <div class="stat-value">₹4.2L</div>
+        </div>
+      </div>
+
+      <!-- Filter Tabs & Actions -->
+      <div class="section-header">
+        <div class="tabs" style="margin-bottom:0">
+          <button class="tab active" onclick="filterByCategory('all',this)">All Medicines</button>
+          <button class="tab" onclick="filterByCategory('lowstock',this)">⚠️ Low Stock</button>
+          <button class="tab" onclick="filterByCategory('expiring',this)">📅 Expiring</button>
+          <button class="tab" onclick="filterByCategory('Antibiotic',this)">Antibiotics</button>
+        </div>
+        <div class="flex gap-1">
+          <button class="btn btn-outline btn-sm" onclick="exportCSV()">📤 Export</button>
+          <button class="btn btn-primary" onclick="openModal('addMedModal')">+ Add Medicine</button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="card">
+        <div class="card-body" style="padding:0">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th><th>Medicine Name</th><th>Category</th><th>Manufacturer</th>
+                  <th>Batch</th><th>Expiry</th><th>Stock</th><th>MRP</th><th>Status</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="medTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD MEDICINE MODAL -->
+<div class="modal-overlay" id="addMedModal">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-header">
+      <div class="modal-title">➕ Add New Medicine</div>
+      <button class="modal-close" onclick="closeModal('addMedModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Medicine Name *</label><input class="form-control" id="mName" placeholder="e.g. Paracetamol 500mg"></div>
+        <div class="form-group"><label class="form-label">Category *</label>
+          <select class="form-control" id="mCat">
+            <option>Analgesic</option><option>Antibiotic</option><option>Antidiabetic</option>
+            <option>Cardiac</option><option>Antacid</option><option>Antihistamine</option><option>Supplement</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Manufacturer</label><input class="form-control" id="mMfr" placeholder="e.g. Cipla"></div>
+        <div class="form-group"><label class="form-label">Supplier</label>
+          <select class="form-control" id="mSupplier">
+            <option>MedSupplies Co.</option><option>PharmaDist Ltd.</option><option>HealthCare Dist.</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Batch Number</label><input class="form-control" id="mBatch" placeholder="e.g. B2401"></div>
+        <div class="form-group"><label class="form-label">Expiry Date</label><input class="form-control" type="date" id="mExpiry"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Quantity</label><input class="form-control" type="number" id="mQty" placeholder="0"></div>
+        <div class="form-group"><label class="form-label">Min Stock Level</label><input class="form-control" type="number" id="mMinQty" placeholder="0"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">MRP (₹)</label><input class="form-control" type="number" id="mMRP" placeholder="0.00"></div>
+        <div class="form-group"><label class="form-label">Cost Price (₹)</label><input class="form-control" type="number" id="mCP" placeholder="0.00"></div>
+      </div>
+      <div class="flex justify-between mt-2">
+        <button class="btn btn-outline" onclick="closeModal('addMedModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="addMedicine()">Save Medicine</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW MEDICINE MODAL -->
+<div class="modal-overlay" id="viewMedModal">
+  <div class="modal"><div class="modal-header"><div class="modal-title" id="viewMedTitle">Medicine Details</div><button class="modal-close" onclick="closeModal('viewMedModal')">✕</button></div>
+  <div class="modal-body" id="viewMedBody"></div></div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+let medicines = [...PharmacyDB.medicines];
+let activeFilter = 'all';
+
+function renderTable(data) {
+  const today = new Date();
+  const in30 = new Date(); in30.setDate(in30.getDate() + 30);
+
+  document.getElementById('medTableBody').innerHTML = data.map(m => {
+    const exp = new Date(m.expiry);
+    const expiring = exp <= in30;
+    const lowStock = m.qty <= m.minQty;
+    let statusBadge;
+    if (m.qty === 0) statusBadge = `<span class="badge badge-danger">Out of Stock</span>`;
+    else if (lowStock) statusBadge = `<span class="badge badge-warning">Low Stock</span>`;
+    else if (expiring) statusBadge = `<span class="badge badge-warning">Expiring</span>`;
+    else statusBadge = `<span class="badge badge-success">Available</span>`;
+
+    return `<tr>
+      <td style="font-family:var(--font-display);font-size:.8rem;color:var(--text-muted)">${m.id}</td>
+      <td><div class="font-bold">${m.name}</div><div class="text-xs text-muted">${m.supplier}</div></td>
+      <td><span class="badge badge-info">${m.category}</span></td>
+      <td>${m.manufacturer}</td>
+      <td>${m.batch}</td>
+      <td style="color:${expiring?'var(--danger)':'inherit'}">${formatDate(m.expiry)}</td>
+      <td>
+        <span style="font-weight:700;color:${lowStock?'var(--danger)':'var(--text-primary)'}">${m.qty}</span>
+        <span class="text-xs text-muted"> / min ${m.minQty}</span>
+      </td>
+      <td>${formatCurrency(m.mrp)}</td>
+      <td>${statusBadge}</td>
+      <td>
+        <div class="flex gap-1">
+          <button class="btn btn-outline btn-sm" onclick="viewMed('${m.id}')">👁 View</button>
+          <button class="btn btn-primary btn-sm" onclick="editMed('${m.id}')">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteMed('${m.id}')">🗑</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="10" style="text-align:center;padding:32px;color:var(--text-muted)">No medicines found</td></tr>`;
+}
+
+function filterMedicines() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  let data = [...medicines];
+  if (activeFilter === 'lowstock') data = data.filter(m => m.qty <= m.minQty);
+  else if (activeFilter === 'expiring') {
+    const in30 = new Date(); in30.setDate(in30.getDate()+30);
+    data = data.filter(m => new Date(m.expiry) <= in30);
+  } else if (activeFilter !== 'all') data = data.filter(m => m.category === activeFilter);
+  if (q) data = data.filter(m => m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q) || m.batch.toLowerCase().includes(q));
+  renderTable(data);
+}
+
+function filterByCategory(cat, btn) {
+  activeFilter = cat;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  filterMedicines();
+}
+
+function addMedicine() {
+  const name = document.getElementById('mName').value.trim();
+  if (!name) { showToast('Medicine name is required','error'); return; }
+  const med = {
+    id: genId('MED'),
+    name,
+    category: document.getElementById('mCat').value,
+    manufacturer: document.getElementById('mMfr').value || 'Unknown',
+    batch: document.getElementById('mBatch').value || genId('B'),
+    expiry: document.getElementById('mExpiry').value || '2027-01-01',
+    qty: parseInt(document.getElementById('mQty').value) || 0,
+    minQty: parseInt(document.getElementById('mMinQty').value) || 10,
+    mrp: parseFloat(document.getElementById('mMRP').value) || 0,
+    cp: parseFloat(document.getElementById('mCP').value) || 0,
+    supplier: document.getElementById('mSupplier').value,
+  };
+  medicines.unshift(med);
+  closeModal('addMedModal');
+  filterMedicines();
+  showToast(`${med.name} added successfully!`);
+}
+
+function viewMed(id) {
+  const m = medicines.find(x => x.id === id);
+  document.getElementById('viewMedTitle').textContent = m.name;
+  document.getElementById('viewMedBody').innerHTML = `
+    <div class="grid-2">
+      ${[['ID',m.id],['Category',m.category],['Manufacturer',m.manufacturer],
+         ['Supplier',m.supplier],['Batch',m.batch],['Expiry',formatDate(m.expiry)],
+         ['Stock Qty',m.qty],['Min Stock',m.minQty],['MRP',formatCurrency(m.mrp)],
+         ['Cost Price',formatCurrency(m.cp)]].map(([k,v])=>`
+        <div style="padding:10px;background:var(--surface2);border-radius:8px">
+          <div class="text-xs text-muted">${k}</div>
+          <div class="font-bold mt-1">${v}</div>
+        </div>`).join('')}
+    </div>`;
+  openModal('viewMedModal');
+}
+
+function editMed(id) { showToast('Edit mode – form pre-filled','info'); openModal('addMedModal'); }
+function deleteMed(id) {
+  if (confirm('Delete this medicine?')) {
+    medicines = medicines.filter(m => m.id !== id);
+    filterMedicines();
+    showToast('Medicine deleted','error');
+  }
+}
+
+function exportCSV() {
+  const rows = [['ID','Name','Category','Manufacturer','Batch','Expiry','Stock','MRP']];
+  medicines.forEach(m => rows.push([m.id,m.name,m.category,m.manufacturer,m.batch,m.expiry,m.qty,m.mrp]));
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv,' + encodeURIComponent(csv);
+  a.download = 'medicines.csv'; a.click();
+  showToast('CSV exported!');
+}
+
+renderTable(medicines);
+</script>
+</body>
+</html>

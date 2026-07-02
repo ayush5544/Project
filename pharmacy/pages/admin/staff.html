@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PharmaTrack – Manage Staff</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="brand-icon">💊</div><div><div class="brand-name">PharmaTrack</div><div class="brand-role">Admin Panel</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item" href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+      <div class="nav-section-label">Management</div>
+      <a class="nav-item" href="medicine.html"><span class="nav-icon">💊</span> Manage Medicine</a>
+      <a class="nav-item active"><span class="nav-icon">👥</span> Manage Staff</a>
+      <a class="nav-item" href="supplier.html"><span class="nav-icon">🚛</span> Manage Supplier</a>
+      <a class="nav-item" href="reports.html"><span class="nav-icon">📊</span> Reports</a>
+    </nav>
+    <div class="sidebar-footer"><a class="nav-item" href="../admin/login.html" style="color:var(--danger)"><span class="nav-icon">🚪</span> Logout</a></div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-title">Manage Staff</div>
+      <div class="topbar-search"><span>🔍</span><input type="text" id="staffSearch" placeholder="Search staff..." oninput="filterStaff()"></div>
+      <div class="topbar-actions"><button class="icon-btn">🔔<span class="notif-dot"></span></button><div class="avatar">AD</div></div>
+    </header>
+
+    <div class="page-content">
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px;">
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">Total Staff</div><div class="stat-icon purple-icon">👥</div></div><div class="stat-value">18</div></div>
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">On Duty</div><div class="stat-icon green-icon">✅</div></div><div class="stat-value">12</div></div>
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">On Leave</div><div class="stat-icon orange-icon">🏖️</div></div><div class="stat-value">3</div></div>
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">Monthly Payroll</div><div class="stat-icon blue-icon">💰</div></div><div class="stat-value">₹4.8L</div></div>
+      </div>
+
+      <div class="section-header">
+        <div>
+          <div class="section-title">Staff Directory</div>
+          <div class="section-subtitle">Manage pharmacy team members</div>
+        </div>
+        <div class="flex gap-1">
+          <button class="btn btn-outline btn-sm">📤 Export</button>
+          <button class="btn btn-primary" onclick="openModal('addStaffModal')">+ Add Staff</button>
+        </div>
+      </div>
+
+      <!-- Staff Cards Grid -->
+      <div id="staffGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:24px;"></div>
+
+      <!-- Staff Table -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">Staff List</div></div>
+        <div class="card-body" style="padding:0">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Name & Role</th><th>Contact</th><th>Shift</th><th>Salary</th><th>Joined</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="staffTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD STAFF MODAL -->
+<div class="modal-overlay" id="addStaffModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">👤 Add New Staff</div><button class="modal-close" onclick="closeModal('addStaffModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Full Name *</label><input class="form-control" id="sName" placeholder="Enter full name"></div>
+        <div class="form-group"><label class="form-label">Role *</label>
+          <select class="form-control" id="sRole"><option>Pharmacist</option><option>Sales Staff</option><option>Manager</option><option>Cashier</option><option>Delivery</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Phone</label><input class="form-control" id="sPhone" placeholder="10-digit number"></div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-control" id="sEmail" placeholder="email@example.com"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Shift</label>
+          <select class="form-control" id="sShift"><option>Morning</option><option>Evening</option><option>Night</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Monthly Salary (₹)</label><input class="form-control" type="number" id="sSalary" placeholder="0"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Joining Date</label><input class="form-control" type="date" id="sJoined"></div>
+      <div class="flex justify-between mt-2">
+        <button class="btn btn-outline" onclick="closeModal('addStaffModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="addStaff()">Add Staff Member</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+let staff = [...PharmacyDB.staff];
+
+const roleColors = { Pharmacist:'green', 'Sales Staff':'info', Manager:'purple', Cashier:'warning', Delivery:'gray' };
+const avatarColors = ['#1a6b3c','#3b82f6','#8b5cf6','#f59e0b','#ef4444'];
+
+function renderStaff(data) {
+  // Cards
+  document.getElementById('staffGrid').innerHTML = data.map((s,i) => `
+    <div class="card" style="padding:20px;">
+      <div class="flex gap-2 mb-2">
+        <div style="width:48px;height:48px;border-radius:50%;background:${avatarColors[i%5]};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:1.1rem;font-family:var(--font-display)">
+          ${s.name.split(' ').map(n=>n[0]).join('')}
+        </div>
+        <div style="flex:1">
+          <div class="font-bold">${s.name}</div>
+          <span class="badge badge-${roleColors[s.role]||'gray'} mt-1">${s.role}</span>
+        </div>
+        <span class="badge ${s.status==='Active'?'badge-success':'badge-warning'}">${s.status}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+        <div style="padding:8px;background:var(--surface2);border-radius:6px"><div class="text-xs text-muted">Shift</div><div class="text-sm font-bold">${s.shift}</div></div>
+        <div style="padding:8px;background:var(--surface2);border-radius:6px"><div class="text-xs text-muted">Salary</div><div class="text-sm font-bold">${formatCurrency(s.salary)}</div></div>
+      </div>
+      <div class="flex gap-1 mt-2">
+        <button class="btn btn-outline btn-sm w-full" onclick="showToast('Calling ${s.phone}','info')" style="justify-content:center">📞 Call</button>
+        <button class="btn btn-primary btn-sm w-full" onclick="showToast('Opening ${s.name} profile','info')" style="justify-content:center">👤 Profile</button>
+      </div>
+    </div>`).join('');
+
+  // Table
+  document.getElementById('staffTableBody').innerHTML = data.map(s => `
+    <tr>
+      <td style="font-size:.8rem;color:var(--text-muted)">${s.id}</td>
+      <td><div class="font-bold">${s.name}</div><div class="text-xs text-muted">${s.email}</div></td>
+      <td>${s.phone}</td>
+      <td><span class="badge badge-info">${s.shift}</span></td>
+      <td class="font-bold">${formatCurrency(s.salary)}</td>
+      <td>${formatDate(s.joined)}</td>
+      <td><span class="badge ${s.status==='Active'?'badge-success':'badge-warning'}">${s.status}</span></td>
+      <td>
+        <div class="flex gap-1">
+          <button class="btn btn-outline btn-sm" onclick="showToast('Editing ${s.name}','info')">✏️ Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteStaff('${s.id}')">🗑</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function filterStaff() {
+  const q = document.getElementById('staffSearch').value.toLowerCase();
+  renderStaff(q ? staff.filter(s => s.name.toLowerCase().includes(q) || s.role.toLowerCase().includes(q)) : staff);
+}
+
+function addStaff() {
+  const name = document.getElementById('sName').value.trim();
+  if (!name) { showToast('Name is required','error'); return; }
+  staff.unshift({
+    id: genId('STF'), name,
+    role: document.getElementById('sRole').value,
+    phone: document.getElementById('sPhone').value || '—',
+    email: document.getElementById('sEmail').value || '—',
+    shift: document.getElementById('sShift').value,
+    salary: parseInt(document.getElementById('sSalary').value) || 0,
+    joined: document.getElementById('sJoined').value || new Date().toISOString().split('T')[0],
+    status: 'Active'
+  });
+  closeModal('addStaffModal');
+  renderStaff(staff);
+  showToast(`${name} added to staff!`);
+}
+
+function deleteStaff(id) {
+  if (confirm('Remove staff member?')) {
+    staff = staff.filter(s => s.id !== id);
+    renderStaff(staff);
+    showToast('Staff member removed','error');
+  }
+}
+
+renderStaff(staff);
+</script>
+</body>
+</html>

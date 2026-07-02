@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PharmaTrack – Distributor Dashboard</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="brand-icon">💊</div><div><div class="brand-name">PharmaTrack</div><div class="brand-role">Distributor</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item active"><span class="nav-icon">🏠</span> Dashboard</a>
+      <div class="nav-section-label">Operations</div>
+      <a class="nav-item" href="orders.html"><span class="nav-icon">📦</span> Orders Manager</a>
+      <a class="nav-item" href="invoices.html"><span class="nav-icon">🧾</span> Invoices</a>
+      <a class="nav-item" href="delivery.html"><span class="nav-icon">🚚</span> Delivery Updates</a>
+    </nav>
+    <div class="sidebar-footer"><a class="nav-item" href="../admin/login.html" style="color:var(--danger)"><span class="nav-icon">🚪</span> Logout</a></div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-title">Welcome back, Distributor 👋</div>
+      <div class="topbar-search"><span>🔍</span><input type="text" placeholder="Search orders, invoices..."></div>
+      <div class="topbar-actions">
+        <button class="icon-btn">🔔<span class="notif-dot"></span></button>
+        <div class="avatar" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)">DT</div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- Alert banner -->
+      <div class="alert alert-warning">
+        ⚠️ <strong>2 invoices overdue</strong> totaling ₹75,500 and <strong>1 delivery delayed</strong>. <a href="invoices.html" style="color:inherit;font-weight:600;text-decoration:underline;">Review now →</a>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:20px;">
+        <div class="stat-card">
+          <div class="stat-header"><div class="stat-label">Total Orders</div><div class="stat-icon blue-icon">📦</div></div>
+          <div class="stat-value">38</div>
+          <div class="stat-change up">↑ 5 this week</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><div class="stat-label">Pending Orders</div><div class="stat-icon orange-icon">⏳</div></div>
+          <div class="stat-value">8</div>
+          <div class="stat-change down">↑ 2 new</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><div class="stat-label">In Transit</div><div class="stat-icon purple-icon">🚚</div></div>
+          <div class="stat-value">5</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><div class="stat-label">Revenue (Month)</div><div class="stat-icon green-icon">💰</div></div>
+          <div class="stat-value">₹2.4L</div>
+          <div class="stat-change up">↑ 12%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><div class="stat-label">Outstanding</div><div class="stat-icon red-icon">💸</div></div>
+          <div class="stat-value" style="color:var(--danger)">₹60,000</div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="card mb-3">
+        <div class="card-header"><div class="card-title">⚡ Quick Actions</div></div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;">
+            <a href="orders.html" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px;border-radius:var(--radius);background:#eff6ff;transition:transform .2s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+              <div style="font-size:1.6rem">📦</div>
+              <div style="font-weight:600;font-size:.85rem;color:var(--info)">New Order</div>
+            </a>
+            <a href="invoices.html" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px;border-radius:var(--radius);background:var(--accent-light);transition:transform .2s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+              <div style="font-size:1.6rem">🧾</div>
+              <div style="font-weight:600;font-size:.85rem;color:var(--primary)">New Invoice</div>
+            </a>
+            <a href="delivery.html" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px;border-radius:var(--radius);background:#f5f3ff;transition:transform .2s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+              <div style="font-size:1.6rem">🚚</div>
+              <div style="font-weight:600;font-size:.85rem;color:var(--purple)">Track Delivery</div>
+            </a>
+            <a href="invoices.html" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px;border-radius:var(--radius);background:#fffbeb;transition:transform .2s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+              <div style="font-size:1.6rem">📧</div>
+              <div style="font-weight:600;font-size:.85rem;color:#b45309">Send Reminders</div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-main-side">
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <!-- Order volume chart -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">📊 Order Volume – Last 10 Days</div></div>
+            <div class="card-body">
+              <div class="chart-area" id="orderChart"></div>
+            </div>
+          </div>
+
+          <!-- Recent orders -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📦 Recent Orders</div>
+              <a href="orders.html" class="btn btn-outline btn-sm">View All</a>
+            </div>
+            <div class="card-body" style="padding:0">
+              <div class="table-wrapper" style="border:none;border-radius:0">
+                <table>
+                  <thead><tr><th>Order ID</th><th>Pharmacy</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+                  <tbody id="recentOrdersBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <!-- Overdue invoices -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">⚠️ Overdue Invoices</div></div>
+            <div class="card-body" id="overdueList"></div>
+          </div>
+
+          <!-- Active deliveries -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">🚚 Active Deliveries</div></div>
+            <div class="card-body" id="activeDeliveries"></div>
+          </div>
+
+          <!-- Top clients -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">🏥 Top Pharmacy Clients</div></div>
+            <div class="card-body" id="topClients"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+// Order volume chart
+const chartVals = [4,6,3,7,5,8,4,6,9,5];
+const maxC = Math.max(...chartVals);
+document.getElementById('orderChart').innerHTML = chartVals.map((v,i)=>`
+  <div class="chart-bar-wrap">
+    <div class="chart-bar" style="height:${(v/maxC)*150}px;background:linear-gradient(180deg,#60a5fa,#3b82f6)" title="${v} orders"></div>
+    <div class="chart-label">D${i+1}</div>
+  </div>`).join('');
+
+// Recent orders
+const recentOrders = [
+  {id:'ORD2406',pharmacy:'Green Cross Medical',date:'2025-01-13',amount:8500,status:'Cancelled'},
+  {id:'ORD2405',pharmacy:'HealthPlus Pharmacy',date:'2025-01-12',amount:32000,status:'Delivered'},
+  {id:'ORD2404',pharmacy:'MedPlus Store',date:'2025-01-16',amount:67000,status:'Processing'},
+  {id:'ORD2403',pharmacy:'Apollo Pharmacy',date:'2025-01-16',amount:12000,status:'Processing'},
+  {id:'ORD2402',pharmacy:'City Medicals',date:'2025-01-15',amount:28500,status:'In Transit'},
+];
+const statusColors = {Delivered:'badge-success','In Transit':'badge-info',Processing:'badge-warning',Cancelled:'badge-danger'};
+document.getElementById('recentOrdersBody').innerHTML = recentOrders.map(o => `
+  <tr>
+    <td style="font-family:var(--font-display);font-weight:700;color:var(--info)">${o.id}</td>
+    <td class="font-bold">${o.pharmacy}</td>
+    <td>${formatDate(o.date)}</td>
+    <td class="font-bold">${formatCurrency(o.amount)}</td>
+    <td><span class="badge ${statusColors[o.status]}">${o.status}</span></td>
+  </tr>`).join('');
+
+// Overdue invoices
+const overdue = [
+  {id:'INVD2404', pharmacy:'MedPlus Store', amount:67000, days:4},
+  {id:'INVD2406', pharmacy:'Green Cross Medical', amount:8500, days:9},
+];
+document.getElementById('overdueList').innerHTML = overdue.map(o => `
+  <div class="flex justify-between items-center" style="padding:10px 0;border-bottom:1px solid var(--border)">
+    <div><div class="font-bold text-sm">${o.id}</div><div class="text-xs text-muted">${o.pharmacy} · ${o.days} days overdue</div></div>
+    <span class="font-bold" style="color:var(--danger)">${formatCurrency(o.amount)}</span>
+  </div>`).join('');
+
+// Active deliveries
+const activeDeliv = [
+  {order:'ORD2402', pharmacy:'City Medicals', eta:'6:00 PM', status:'On Time'},
+  {order:'ORD2404', pharmacy:'MedPlus Store', eta:'4:30 PM', status:'On Time'},
+  {order:'ORD2407', pharmacy:'Apollo Pharmacy', eta:'5:15 PM', status:'Delayed'},
+];
+document.getElementById('activeDeliveries').innerHTML = activeDeliv.map(d => `
+  <div class="flex justify-between items-center" style="padding:10px 0;border-bottom:1px solid var(--border)">
+    <div><div class="font-bold text-sm">${d.order}</div><div class="text-xs text-muted">${d.pharmacy} · ETA ${d.eta}</div></div>
+    <span class="badge ${d.status==='Delayed'?'badge-danger':'badge-info'}">${d.status}</span>
+  </div>`).join('');
+
+// Top clients
+const clients = [{name:'PharmaTrack Main',orders:12,val:'₹1.8L'},{name:'Apollo Pharmacy',orders:8,val:'₹1.2L'},{name:'City Medicals',orders:6,val:'₹85k'}];
+document.getElementById('topClients').innerHTML = clients.map((c,i)=>`
+  <div class="flex items-center gap-2" style="padding:10px 0;border-bottom:1px solid var(--border)">
+    <div style="width:28px;height:28px;border-radius:8px;background:${['#e6fff3','#eff6ff','#f5f3ff'][i]};display:flex;align-items:center;justify-content:center;font-weight:700;color:${['var(--primary)','var(--info)','var(--purple)'][i]};font-size:.8rem">${i+1}</div>
+    <div style="flex:1"><div class="font-bold text-sm">${c.name}</div><div class="text-xs text-muted">${c.orders} orders</div></div>
+    <div class="font-bold" style="color:var(--primary)">${c.val}</div>
+  </div>`).join('');
+</script>
+</body>
+</html>

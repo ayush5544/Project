@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PharmaTrack – Admin Dashboard</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">💊</div>
+      <div>
+        <div class="brand-name">PharmaTrack</div>
+        <div class="brand-role">Admin Panel</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+        <span class="nav-icon">🏠</span> Dashboard
+      </a>
+      <div class="nav-section-label">Management</div>
+      <a class="nav-item" data-page="medicine" onclick="navigate('medicine')" href="medicine.html">
+        <span class="nav-icon">💊</span> Manage Medicine
+      </a>
+      <a class="nav-item" data-page="staff" onclick="navigate('staff')" href="staff.html">
+        <span class="nav-icon">👥</span> Manage Staff
+      </a>
+      <a class="nav-item" data-page="supplier" onclick="navigate('supplier')" href="supplier.html">
+        <span class="nav-icon">🚛</span> Manage Supplier
+      </a>
+      <a class="nav-item" data-page="reports" onclick="navigate('reports')" href="reports.html">
+        <span class="nav-icon">📊</span> Reports
+        <span class="nav-badge">3</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <a class="nav-item" href="../admin/login.html" style="color:var(--danger)">
+        <span class="nav-icon">🚪</span> Logout
+      </a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <header class="topbar">
+      <button class="icon-btn" onclick="toggleSidebar()" style="display:none" id="menu-btn">☰</button>
+      <div class="topbar-title">Dashboard Overview</div>
+      <div class="topbar-search">
+        <span>🔍</span>
+        <input type="text" placeholder="Search medicines, staff...">
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="showToast('No new alerts','info')">🔔<span class="notif-dot"></span></button>
+        <div class="avatar" title="Admin">AD</div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- ALERT -->
+      <div class="alert alert-warning">
+        ⚠️ <strong>3 medicines</strong> are below reorder level and <strong>2 medicines</strong> are expiring within 30 days. <a href="medicine.html" style="color:inherit;font-weight:600;text-decoration:underline;">Review now →</a>
+      </div>
+
+      <!-- STATS -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-label">Total Medicines</div>
+            <div class="stat-icon green-icon">💊</div>
+          </div>
+          <div class="stat-value">847</div>
+          <div class="stat-change up">↑ 12 added this week</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-label">Today's Revenue</div>
+            <div class="stat-icon blue-icon">💰</div>
+          </div>
+          <div class="stat-value">₹18,450</div>
+          <div class="stat-change up">↑ 8.4% vs yesterday</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-label">Bills Generated</div>
+            <div class="stat-icon orange-icon">🧾</div>
+          </div>
+          <div class="stat-value">64</div>
+          <div class="stat-change up">↑ 5 more than avg</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-label">Low Stock Items</div>
+            <div class="stat-icon red-icon">⚠️</div>
+          </div>
+          <div class="stat-value">12</div>
+          <div class="stat-change down">↑ 3 new alerts</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-label">Active Staff</div>
+            <div class="stat-icon purple-icon">👥</div>
+          </div>
+          <div class="stat-value">18</div>
+          <div class="stat-change up">↑ 2 on shift</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-label">Total Suppliers</div>
+            <div class="stat-icon blue-icon">🚛</div>
+          </div>
+          <div class="stat-value">8</div>
+          <div class="stat-change up">↑ 6 active</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-label">Pending Orders</div>
+            <div class="stat-icon orange-icon">📦</div>
+          </div>
+          <div class="stat-value">3</div>
+          <div class="stat-change down">↑ 1 new today</div>
+        </div>
+      </div>
+
+      <!-- CHARTS & TABLE -->
+      <div class="grid-main-side">
+        <!-- Sales Chart -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Weekly Sales Overview</div>
+              <div class="text-muted text-sm mt-1">Revenue trend for past 7 days</div>
+            </div>
+            <div class="tabs" style="margin-bottom:0">
+              <button class="tab active">Week</button>
+              <button class="tab">Month</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+              <div><div style="font-size:1.5rem;font-weight:700;font-family:var(--font-display);">₹1,24,850</div><div class="text-muted text-sm">This week's total</div></div>
+              <div style="text-align:right"><div style="font-size:1.5rem;font-weight:700;font-family:var(--font-display);color:var(--accent);">↑ 14.2%</div><div class="text-muted text-sm">vs last week</div></div>
+            </div>
+            <div class="chart-area" id="salesChart"></div>
+          </div>
+        </div>
+
+        <!-- Quick Stats Side -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <!-- Top Categories -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">Top Categories</div></div>
+            <div class="card-body" style="padding-top:12px;">
+              <div id="catBars"></div>
+            </div>
+          </div>
+
+          <!-- Recent Activity -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">Recent Activity</div></div>
+            <div class="card-body" style="padding-top:8px;">
+              <div id="activityList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECENT BILLS TABLE -->
+      <div class="card mt-3">
+        <div class="card-header">
+          <div class="card-title">Recent Transactions</div>
+          <a href="reports.html" class="btn btn-outline btn-sm">View All</a>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table>
+              <thead>
+                <tr>
+                  <th>Bill ID</th>
+                  <th>Customer</th>
+                  <th>Date</th>
+                  <th>Items</th>
+                  <th>Amount</th>
+                  <th>Mode</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="recentBillsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+// Render chart bars
+const salesData = [12450, 15200, 18900, 14300, 21000, 19800, 23200];
+const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const maxSale = Math.max(...salesData);
+const chartEl = document.getElementById('salesChart');
+chartEl.innerHTML = salesData.map((v, i) => `
+  <div class="chart-bar-wrap">
+    <div style="font-size:.7rem;color:var(--text-muted);margin-bottom:4px;">₹${(v/1000).toFixed(0)}k</div>
+    <div class="chart-bar" style="height:${(v/maxSale)*180}px" title="₹${v.toLocaleString()}"></div>
+    <div class="chart-label">${days[i]}</div>
+  </div>`).join('');
+
+// Category bars
+const cats = [
+  { name: 'Antibiotics', pct: 82, color: 'var(--primary)' },
+  { name: 'Analgesics', pct: 65, color: 'var(--info)' },
+  { name: 'Cardiac', pct: 54, color: 'var(--purple)' },
+  { name: 'Antacids', pct: 41, color: 'var(--warning)' },
+  { name: 'Supplements', pct: 28, color: 'var(--accent)' },
+];
+document.getElementById('catBars').innerHTML = cats.map(c => `
+  <div style="margin-bottom:12px;">
+    <div class="flex justify-between mb-1"><span class="text-sm font-bold">${c.name}</span><span class="text-sm text-muted">${c.pct}%</span></div>
+    <div class="progress"><div class="progress-bar" style="width:${c.pct}%;background:${c.color}"></div></div>
+  </div>`).join('');
+
+// Activity
+const activities = [
+  { icon: '🧾', text: 'Bill INV2405 generated – ₹1,240', time: '2m ago', color: 'var(--info)' },
+  { icon: '⚠️', text: 'Atorvastatin stock low (18 units)', time: '15m ago', color: 'var(--warning)' },
+  { icon: '🚚', text: 'Order ORD2402 in transit', time: '1h ago', color: 'var(--purple)' },
+  { icon: '✅', text: 'New staff Priya checked in', time: '2h ago', color: 'var(--accent)' },
+];
+document.getElementById('activityList').innerHTML = activities.map(a => `
+  <div class="flex gap-1 items-center" style="padding:8px 0;border-bottom:1px solid var(--border);">
+    <div style="width:32px;height:32px;border-radius:8px;background:${a.color}20;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0">${a.icon}</div>
+    <div style="flex:1"><div class="text-sm font-bold">${a.text}</div><div class="text-xs text-muted">${a.time}</div></div>
+  </div>`).join('');
+
+// Recent bills
+document.getElementById('recentBillsBody').innerHTML = PharmacyDB.bills.map(b => `
+  <tr>
+    <td><span style="font-family:var(--font-display);font-weight:600;color:var(--primary)">${b.id}</span></td>
+    <td><div class="font-bold">${b.customer}</div><div class="text-xs text-muted">${b.phone}</div></td>
+    <td>${formatDate(b.date)}</td>
+    <td>${b.items} items</td>
+    <td class="font-bold">${formatCurrency(b.total)}</td>
+    <td><span class="badge badge-info">${b.mode}</span></td>
+    <td><span class="badge ${b.status==='Paid'?'badge-success':'badge-warning'}">${b.status}</span></td>
+  </tr>`).join('');
+</script>
+</body>
+</html>

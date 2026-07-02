@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PharmaTrack – Sign In</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+:root{
+  --rx-ink:#0b1f15;
+  --rx-paper:#f7f4ec;
+  --rx-line:rgba(11,31,21,.12);
+  --rx-accent:#ff6b4a;
+  --rx-green:#1a6b3c;
+  --rx-green-light:#3fae73;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--rx-ink);font-family:'Inter',sans-serif;}
+
+.auth-shell{
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:1.15fr 1fr;
+}
+
+/* ============ LEFT: STORY PANEL ============ */
+.story-panel{
+  position:relative;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(63,174,115,.35), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(255,107,74,.18), transparent 40%),
+    linear-gradient(165deg, #0b1f15 0%, #0f2a1c 55%, #122f20 100%);
+  color:var(--rx-paper);
+  padding:56px 64px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  overflow:hidden;
+}
+
+.story-panel::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(247,244,236,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(247,244,236,.035) 1px, transparent 1px);
+  background-size:42px 42px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 30%, black 30%, transparent 75%);
+  pointer-events:none;
+}
+
+.rx-mark{
+  position:absolute;
+  font-family:'Fraunces',serif;
+  font-weight:500;
+  font-size:38vw;
+  line-height:1;
+  color:rgba(247,244,236,.04);
+  top:-8%;
+  right:-12%;
+  pointer-events:none;
+  user-select:none;
+}
+
+.story-top{position:relative;z-index:1}
+
+.story-brand{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin-bottom:72px;
+}
+.story-brand-mark{
+  width:46px;height:46px;
+  border-radius:13px;
+  background:linear-gradient(135deg,var(--rx-green-light),var(--rx-green));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Fraunces',serif;font-weight:600;font-size:1.3rem;
+  color:#fff;
+  box-shadow:0 8px 24px rgba(63,174,115,.35);
+}
+.story-brand-name{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:1.15rem;font-weight:700;letter-spacing:-.2px;
+}
+.story-brand-tag{
+  font-size:.7rem;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:rgba(247,244,236,.45);
+  margin-top:1px;
+}
+
+.story-headline{
+  font-family:'Fraunces',serif;
+  font-weight:500;
+  font-size:clamp(2.2rem,3.6vw,3.1rem);
+  line-height:1.08;
+  letter-spacing:-.5px;
+  max-width:520px;
+  margin-bottom:20px;
+}
+.story-headline em{
+  font-style:italic;
+  color:var(--rx-green-light);
+}
+.story-sub{
+  font-size:1rem;
+  color:rgba(247,244,236,.6);
+  max-width:420px;
+  line-height:1.6;
+}
+
+.story-bottom{position:relative;z-index:1}
+
+.stat-strip{
+  display:flex;
+  gap:0;
+  border-top:1px solid rgba(247,244,236,.14);
+  padding-top:28px;
+  margin-top:40px;
+}
+.stat-strip-item{
+  flex:1;
+  padding-right:24px;
+}
+.stat-strip-item + .stat-strip-item{
+  border-left:1px solid rgba(247,244,236,.14);
+  padding-left:24px;
+}
+.stat-strip-num{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:1.7rem;font-weight:700;
+  color:var(--rx-paper);
+  display:flex;align-items:baseline;gap:4px;
+}
+.stat-strip-num span{font-size:.95rem;color:var(--rx-green-light);font-weight:600;}
+.stat-strip-label{
+  font-size:.74rem;
+  color:rgba(247,244,236,.45);
+  margin-top:4px;
+  letter-spacing:.2px;
+}
+
+/* ============ RIGHT: FORM PANEL ============ */
+.form-panel{
+  background:var(--rx-paper);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:40px;
+  position:relative;
+}
+
+.form-card{
+  width:100%; 
+  max-width:380px;
+}
+
+.form-card-head{
+  margin-bottom:34px;
+}
+.form-card-eyebrow{
+  font-size:.72rem;
+  font-weight:600;
+  letter-spacing:1.4px;
+  text-transform:uppercase;
+  color:var(--rx-green);
+  margin-bottom:10px;
+  display:flex;align-items:center;gap:8px;
+}
+.form-card-eyebrow::before{
+  content:'';
+  width:18px;height:1.5px;
+  background:var(--rx-green);
+}
+.form-card-title{
+  font-family:'Fraunces',serif;
+  font-weight:500;
+  font-size:1.7rem;
+  color:var(--rx-ink);
+  letter-spacing:-.3px;
+}
+
+/* role selector — pill tabs styled as ticket stubs */
+.role-tabs{
+  display:flex;
+  background:#fff;
+  border:1.5px solid var(--rx-line);
+  border-radius:12px;
+  padding:4px;
+  margin-bottom:26px;
+  gap:2px;
+}
+.role-tab{
+  flex:1;
+  border:none;
+  background:none;
+  padding:10px 6px;
+  border-radius:9px;
+  font-family:'Inter',sans-serif;
+  font-size:.78rem;
+  font-weight:600;
+  color:#7a8a7f;
+  cursor:pointer;
+  transition:all .25s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+}
+.role-tab span.role-icon{font-size:1rem;line-height:1}
+.role-tab.active{
+  background:var(--rx-ink);
+  color:#fff;
+  box-shadow:0 4px 14px rgba(11,31,21,.25);
+}
+
+.field{
+  margin-bottom:18px;
+}
+.field-label{
+  display:block;
+  font-size:.78rem;
+  font-weight:600;
+  color:var(--rx-ink);
+  margin-bottom:7px;
+}
+.field-shell{
+  position:relative;
+  border-bottom:1.5px solid var(--rx-line);
+  transition:border-color .2s;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding-bottom:9px;
+}
+.field-shell:focus-within{
+  border-color:var(--rx-green);
+}
+.field-shell .field-icon{
+  font-size:.95rem;
+  opacity:.5;
+}
+.field-shell input{
+  border:none;
+  background:none;
+  outline:none;
+  font-family:'Inter',sans-serif;
+  font-size:.92rem;
+  color:var(--rx-ink);
+  width:100%;
+  padding:2px 0;
+}
+.field-shell input::placeholder{color:#a3ab9f}
+
+.field-toggle{
+  background:none;border:none;cursor:pointer;
+  font-size:.85rem;opacity:.5;padding:0;
+  transition:opacity .2s;
+}
+.field-toggle:hover{opacity:.9}
+
+.row-between{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin:20px 0 26px;
+  font-size:.8rem;
+}
+.remember-check{
+  display:flex;align-items:center;gap:7px;
+  color:#5c6b60;cursor:pointer;
+}
+.remember-check input{accent-color:var(--rx-green);width:14px;height:14px;}
+.forgot-link{color:var(--rx-green);font-weight:600;text-decoration:none;}
+.forgot-link:hover{text-decoration:underline}
+
+.submit-btn{
+  width:100%;
+  background:var(--rx-ink);
+  color:#fff;
+  border:none;
+  border-radius:11px;
+  padding:14px;
+  font-family:'Inter',sans-serif;
+  font-size:.92rem;
+  font-weight:600;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .15s, background .2s, box-shadow .2s;
+  box-shadow:0 6px 20px rgba(11,31,21,.18);
+}
+.submit-btn:hover{background:#142e1f; transform:translateY(-1px); box-shadow:0 10px 28px rgba(11,31,21,.25);}
+.submit-btn:active{transform:translateY(0)}
+.submit-btn:disabled{opacity:.7;cursor:default;transform:none}
+.submit-btn .arrow{transition:transform .2s}
+.submit-btn:hover .arrow{transform:translateX(3px)}
+
+.divider-row{
+  display:flex;align-items:center;gap:12px;
+  margin:26px 0 20px;
+  color:#a3ab9f;font-size:.72rem;
+  text-transform:uppercase;letter-spacing:1px;
+}
+.divider-row::before,.divider-row::after{
+  content:'';flex:1;height:1px;background:var(--rx-line);
+}
+
+.demo-note{
+  background:#fff;
+  border:1px dashed var(--rx-line);
+  border-radius:10px;
+  padding:12px 14px;
+  font-size:.76rem;
+  color:#6b7a70;
+  line-height:1.5;
+}
+.demo-note strong{color:var(--rx-ink)}
+
+.toast-mini{
+  position:fixed;
+  bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--rx-ink);
+  color:#fff;
+  padding:11px 22px;
+  border-radius:10px;
+  font-size:.82rem;
+  font-weight:500;
+  opacity:0;
+  transition:all .3s cubic-bezier(.4,0,.2,1);
+  pointer-events:none;
+  z-index:999;
+  box-shadow:0 12px 32px rgba(0,0,0,.25);
+}
+.toast-mini.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@media (max-width:920px){
+  .auth-shell{grid-template-columns:1fr}
+  .story-panel{display:none}
+  .form-panel{padding:24px}
+}
+</style>
+</head>
+<body>
+
+<div class="auth-shell">
+
+  <!-- STORY / LEFT PANEL -->
+  <div class="story-panel">
+    <div class="rx-mark">℞</div>
+
+    <div class="story-top">
+      <div class="story-brand">
+        <div class="story-brand-mark">℞</div>
+        <div>
+          <div class="story-brand-name">PharmaTrack</div>
+          <div class="story-brand-tag">Pharmacy OS</div>
+        </div>
+      </div>
+
+      <div class="story-headline">Run the counter,<br>the stockroom &amp; the<br><em>supply chain</em> — in one place.</div>
+      <div class="story-sub">One login, three workspaces. Whether you're billing a customer, restocking shelves, or routing a delivery — PharmaTrack keeps everyone on the same page.</div>
+    </div>
+
+    <div class="story-bottom">
+      <div class="stat-strip">
+        <div class="stat-strip-item">
+          <div class="stat-strip-num">847<span>SKUs</span></div>
+          <div class="stat-strip-label">Tracked in real time</div>
+        </div>
+        <div class="stat-strip-item">
+          <div class="stat-strip-num">18<span>staff</span></div>
+          <div class="stat-strip-label">Across all shifts</div>
+        </div>
+        <div class="stat-strip-item">
+          <div class="stat-strip-num">99.2<span>%</span></div>
+          <div class="stat-strip-label">On-time deliveries</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORM / RIGHT PANEL -->
+  <div class="form-panel">
+    <div class="form-card">
+
+      <div class="form-card-head">
+        <div class="form-card-eyebrow">Welcome back</div>
+        <div class="form-card-title">Sign in to your workspace</div>
+      </div>
+
+      <div class="role-tabs">
+        <button class="role-tab active" onclick="selectRole(this,'admin')">
+          <span class="role-icon">🔐</span>Admin
+        </button>
+        <button class="role-tab" onclick="selectRole(this,'staff')">
+          <span class="role-icon">🧾</span>Staff
+        </button>
+        <button class="role-tab" onclick="selectRole(this,'distributor')">
+          <span class="role-icon">🚚</span>Distributor
+        </button>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Username or email</label>
+        <div class="field-shell">
+          <span class="field-icon">👤</span>
+          <input type="text" id="username" placeholder="e.g. admin" value="admin" autocomplete="username">
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Password</label>
+        <div class="field-shell">
+          <span class="field-icon">🔒</span>
+          <input type="password" id="password" placeholder="Enter your password" value="admin123" autocomplete="current-password">
+          <button type="button" class="field-toggle" onclick="togglePw(this)">👁️</button>
+        </div>
+      </div>
+
+      <div class="row-between">
+        <label class="remember-check">
+          <input type="checkbox" checked> Remember me
+        </label>
+        <a href="#" class="forgot-link" onclick="event.preventDefault()">Forgot password?</a>
+      </div>
+
+      <button class="submit-btn" id="submitBtn" onclick="doLogin()">
+        <span id="submitLabel">Sign in to dashboard</span>
+        <span class="arrow" id="submitArrow">→</span>
+      </button>
+
+      <div class="divider-row">Demo access</div>
+
+      <div class="demo-note">
+        <strong>Try it instantly</strong> — credentials are pre-filled. Just pick a role above and hit sign in; no real account needed.
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<div class="toast-mini" id="toastMini"></div>
+
+<script>
+let selectedRole = 'admin';
+
+function selectRole(btn, role) {
+  document.querySelectorAll('.role-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedRole = role;
+
+  const creds = {
+    admin: { u: 'admin', p: 'admin123' },
+    staff: { u: 'priya.staff', p: 'staff123' },
+    distributor: { u: 'distributor1', p: 'dist123' }
+  };
+  document.getElementById('username').value = creds[role].u;
+  document.getElementById('password').value = creds[role].p;
+}
+
+function togglePw(btn) {
+  const input = document.getElementById('password');
+  const isPw = input.type === 'password';
+  input.type = isPw ? 'text' : 'password';
+  btn.textContent = isPw ? '🙈' : '👁️';
+}
+
+function miniToast(msg) {
+  const t = document.getElementById('toastMini');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function doLogin() {
+  const u = document.getElementById('username').value;
+  const p = document.getElementById('password').value;
+
+  if (!u || !p) { miniToast('Please enter your username and password'); return; }
+
+  const btn = document.getElementById('submitBtn');
+  const label = document.getElementById('submitLabel');
+  const arrow = document.getElementById('submitArrow');
+
+  btn.disabled = true;
+  label.textContent = 'Signing in';
+  arrow.textContent = '⋯';
+
+  setTimeout(() => {
+    const pages = {
+      admin: 'dashboard.html',
+      staff: '../staff/dashboard.html',
+      distributor: '../distributor/dashboard.html'
+    };
+    window.location.href = pages[selectedRole];
+  }, 700);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+</script>
+</body>
+</html>

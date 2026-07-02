@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PharmaTrack – Orders Manager</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="brand-icon">💊</div><div><div class="brand-name">PharmaTrack</div><div class="brand-role">Distributor</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item" href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+      <div class="nav-section-label">Operations</div>
+      <a class="nav-item active"><span class="nav-icon">📦</span> Orders Manager</a>
+      <a class="nav-item" href="invoices.html"><span class="nav-icon">🧾</span> Invoices</a>
+      <a class="nav-item" href="delivery.html"><span class="nav-icon">🚚</span> Delivery Updates</a>
+    </nav>
+    <div class="sidebar-footer"><a class="nav-item" href="../admin/login.html" style="color:var(--danger)"><span class="nav-icon">🚪</span> Logout</a></div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-title">Orders Manager</div>
+      <div class="topbar-search"><span>🔍</span><input type="text" id="orderSearch" placeholder="Search orders..." oninput="filterOrders()"></div>
+      <div class="topbar-actions">
+        <button class="icon-btn">🔔<span class="notif-dot"></span></button>
+        <div class="avatar" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)">DT</div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- Stats -->
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px;">
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">Total Orders</div><div class="stat-icon blue-icon">📦</div></div><div class="stat-value">38</div><div class="stat-change up">↑ 5 this week</div></div>
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">Pending</div><div class="stat-icon orange-icon">⏳</div></div><div class="stat-value">8</div><div class="stat-change down">↑ 2 new</div></div>
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">In Transit</div><div class="stat-icon purple-icon">🚚</div></div><div class="stat-value">5</div></div>
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">Order Value</div><div class="stat-icon green-icon">💰</div></div><div class="stat-value">₹2.4L</div><div class="stat-change up">↑ 12%</div></div>
+      </div>
+
+      <div class="section-header">
+        <div class="tabs" style="margin-bottom:0">
+          <button class="tab active" onclick="filterByStatus('all',this)">All Orders</button>
+          <button class="tab" onclick="filterByStatus('Processing',this)">⚙️ Processing</button>
+          <button class="tab" onclick="filterByStatus('In Transit',this)">🚚 In Transit</button>
+          <button class="tab" onclick="filterByStatus('Delivered',this)">✅ Delivered</button>
+          <button class="tab" onclick="filterByStatus('Cancelled',this)">❌ Cancelled</button>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('newOrderModal')">+ New Order</button>
+      </div>
+
+      <!-- Orders Table -->
+      <div class="card mb-3">
+        <div class="card-body" style="padding:0">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table>
+              <thead>
+                <tr><th>Order ID</th><th>Pharmacy</th><th>Date</th><th>Items</th><th>Amount</th><th>Expected</th><th>Status</th><th>Priority</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="ordersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Details Panel -->
+      <div class="grid-main-side">
+        <div class="card">
+          <div class="card-header"><div class="card-title">📊 Order Volume – Last 30 Days</div></div>
+          <div class="card-body">
+            <div class="chart-area" id="orderChart" style="height:160px"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🏥 Top Pharmacy Clients</div></div>
+          <div class="card-body" id="topClients"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NEW ORDER MODAL -->
+<div class="modal-overlay" id="newOrderModal">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header"><div class="modal-title">📦 Create New Order</div><button class="modal-close" onclick="closeModal('newOrderModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Pharmacy Name *</label><input class="form-control" id="oPharm" placeholder="e.g. City Pharmacy"></div>
+        <div class="form-group"><label class="form-label">Order Date</label><input class="form-control" type="date" id="oDate"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Expected Delivery</label><input class="form-control" type="date" id="oDelivery"></div>
+        <div class="form-group"><label class="form-label">Priority</label>
+          <select class="form-control" id="oPriority"><option>Normal</option><option>High</option><option>Urgent</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Items (comma separated)</label><textarea class="form-control" id="oItems" rows="3" placeholder="Paracetamol 500mg x50, Amoxicillin 250mg x20..."></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Total Amount (₹)</label><input class="form-control" type="number" id="oAmount" placeholder="0.00"></div>
+        <div class="form-group"><label class="form-label">Notes</label><input class="form-control" id="oNotes" placeholder="Special instructions..."></div>
+      </div>
+      <div class="flex justify-between mt-2">
+        <button class="btn btn-outline" onclick="closeModal('newOrderModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="createOrder()">Create Order</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER DETAIL MODAL -->
+<div class="modal-overlay" id="orderDetailModal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header"><div class="modal-title" id="orderDetailTitle">Order Details</div><button class="modal-close" onclick="closeModal('orderDetailModal')">✕</button></div>
+    <div class="modal-body" id="orderDetailBody"></div>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+let orders = [
+  {id:'ORD2401',pharmacy:'PharmaTrack Main',date:'2025-01-14',items:6,amount:45000,status:'Delivered',expected:'2025-01-17',priority:'Normal',contact:'Anita Verma'},
+  {id:'ORD2402',pharmacy:'City Medicals',date:'2025-01-15',items:4,amount:28500,status:'In Transit',expected:'2025-01-18',priority:'High',contact:'Ramesh Patel'},
+  {id:'ORD2403',pharmacy:'Apollo Pharmacy',date:'2025-01-16',items:3,amount:12000,status:'Processing',expected:'2025-01-20',priority:'Normal',contact:'Sunita Mehta'},
+  {id:'ORD2404',pharmacy:'MedPlus Store',date:'2025-01-16',items:8,amount:67000,status:'Processing',expected:'2025-01-21',priority:'Urgent',contact:'Ajay Singh'},
+  {id:'ORD2405',pharmacy:'HealthPlus Pharmacy',date:'2025-01-12',items:5,amount:32000,status:'Delivered',expected:'2025-01-15',priority:'Normal',contact:'Priya Sharma'},
+  {id:'ORD2406',pharmacy:'Green Cross Medical',date:'2025-01-13',items:2,amount:8500,status:'Cancelled',expected:'2025-01-16',priority:'Normal',contact:'Deepak Kumar'},
+];
+
+let statusFilter = 'all';
+
+function renderOrders(data) {
+  const statusColors = {Delivered:'badge-success','In Transit':'badge-info',Processing:'badge-warning',Cancelled:'badge-danger'};
+  const priorityColors = {Normal:'badge-gray',High:'badge-warning',Urgent:'badge-danger'};
+  document.getElementById('ordersBody').innerHTML = data.map(o => `
+    <tr>
+      <td style="font-family:var(--font-display);font-weight:700;color:var(--info)">${o.id}</td>
+      <td><div class="font-bold">${o.pharmacy}</div><div class="text-xs text-muted">${o.contact}</div></td>
+      <td>${formatDate(o.date)}</td>
+      <td>${o.items} items</td>
+      <td class="font-bold">${formatCurrency(o.amount)}</td>
+      <td>${formatDate(o.expected)}</td>
+      <td><span class="badge ${statusColors[o.status]||'badge-gray'}">${o.status}</span></td>
+      <td><span class="badge ${priorityColors[o.priority]||'badge-gray'}">${o.priority}</span></td>
+      <td>
+        <div class="flex gap-1">
+          <button class="btn btn-outline btn-sm" onclick="viewOrder('${o.id}')">👁 View</button>
+          ${o.status==='Processing'?`<button class="btn btn-primary btn-sm" onclick="shipOrder('${o.id}')">🚚 Ship</button>`:''}
+          ${o.status==='In Transit'?`<button class="btn btn-accent btn-sm" onclick="deliverOrder('${o.id}')">✅ Deliver</button>`:''}
+        </div>
+      </td>
+    </tr>`).join('') || `<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text-muted)">No orders found</td></tr>`;
+}
+
+function viewOrder(id) {
+  const o = orders.find(x => x.id === id);
+  document.getElementById('orderDetailTitle').textContent = `📦 ${o.id} – ${o.pharmacy}`;
+  document.getElementById('orderDetailBody').innerHTML = `
+    <div class="alert ${o.status==='Delivered'?'alert-success':o.status==='In Transit'?'alert-info':o.status==='Cancelled'?'alert-danger':'alert-warning'}">
+      Status: <strong>${o.status}</strong>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+      ${[['Order ID',o.id],['Pharmacy',o.pharmacy],['Contact',o.contact],['Order Date',formatDate(o.date)],['Expected',formatDate(o.expected)],['Items',o.items+' items'],['Amount',formatCurrency(o.amount)],['Priority',o.priority]].map(([k,v])=>`
+        <div style="padding:10px;background:var(--surface2);border-radius:8px">
+          <div class="text-xs text-muted">${k}</div><div class="font-bold mt-1">${v}</div>
+        </div>`).join('')}
+    </div>
+    <div style="background:var(--accent-light);border-radius:var(--radius);padding:14px;margin-bottom:16px">
+      <div style="font-weight:600;color:var(--primary);margin-bottom:8px">📦 Order Items</div>
+      ${PharmacyDB.medicines.slice(0,o.items).map(m=>`
+        <div class="flex justify-between" style="padding:4px 0;font-size:.85rem">
+          <span>${m.name}</span><span class="font-bold">${Math.floor(Math.random()*30)+10} units</span>
+        </div>`).join('')}
+    </div>
+    <div class="flex gap-1">
+      <button class="btn btn-outline" onclick="closeModal('orderDetailModal')">Close</button>
+      <button class="btn btn-primary" onclick="showToast('Invoice generated','success');closeModal('orderDetailModal')">🧾 Generate Invoice</button>
+    </div>`;
+  openModal('orderDetailModal');
+}
+
+function filterOrders() {
+  const q = document.getElementById('orderSearch').value.toLowerCase();
+  let data = orders.filter(o => statusFilter === 'all' || o.status === statusFilter);
+  if (q) data = data.filter(o => o.id.toLowerCase().includes(q) || o.pharmacy.toLowerCase().includes(q));
+  renderOrders(data);
+}
+
+function filterByStatus(status, btn) {
+  statusFilter = status;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  filterOrders();
+}
+
+function shipOrder(id) {
+  orders = orders.map(o => o.id===id ? {...o, status:'In Transit'} : o);
+  filterOrders();
+  showToast(`Order ${id} shipped!`,'success');
+}
+
+function deliverOrder(id) {
+  orders = orders.map(o => o.id===id ? {...o, status:'Delivered'} : o);
+  filterOrders();
+  showToast(`Order ${id} marked as delivered!`,'success');
+}
+
+function createOrder() {
+  const pharm = document.getElementById('oPharm').value.trim();
+  if (!pharm) { showToast('Pharmacy name required','error'); return; }
+  const o = {
+    id: genId('ORD'),
+    pharmacy: pharm,
+    date: document.getElementById('oDate').value || new Date().toISOString().split('T')[0],
+    items: (document.getElementById('oItems').value.split(',').length) || 1,
+    amount: parseFloat(document.getElementById('oAmount').value) || 0,
+    status: 'Processing',
+    expected: document.getElementById('oDelivery').value || '',
+    priority: document.getElementById('oPriority').value,
+    contact: '—'
+  };
+  orders.unshift(o);
+  closeModal('newOrderModal');
+  filterOrders();
+  showToast(`Order ${o.id} created!`,'success');
+}
+
+// Chart
+const chartVals = Array.from({length:10},()=>Math.floor(Math.random()*8)+1);
+const maxC = Math.max(...chartVals);
+document.getElementById('orderChart').innerHTML = chartVals.map((v,i)=>`
+  <div class="chart-bar-wrap">
+    <div class="chart-bar" style="height:${(v/maxC)*140}px;background:linear-gradient(180deg,#60a5fa,#3b82f6)"></div>
+    <div class="chart-label">Day ${i+1}</div>
+  </div>`).join('');
+
+// Top clients
+const clients = [{name:'PharmaTrack Main',orders:12,val:'₹1.8L'},{name:'Apollo Pharmacy',orders:8,val:'₹1.2L'},{name:'City Medicals',orders:6,val:'₹85k'},{name:'MedPlus Store',orders:5,val:'₹67k'}];
+document.getElementById('topClients').innerHTML = clients.map((c,i)=>`
+  <div class="flex items-center gap-2" style="padding:10px 0;border-bottom:1px solid var(--border)">
+    <div style="width:28px;height:28px;border-radius:8px;background:${['#e6fff3','#eff6ff','#f5f3ff','#fffbeb'][i]};display:flex;align-items:center;justify-content:center;font-weight:700;color:${['var(--primary)','var(--info)','var(--purple)','var(--warning)'][i]};font-size:.8rem">${i+1}</div>
+    <div style="flex:1"><div class="font-bold text-sm">${c.name}</div><div class="text-xs text-muted">${c.orders} orders</div></div>
+    <div class="font-bold" style="color:var(--primary)">${c.val}</div>
+  </div>`).join('');
+
+renderOrders(orders);
+</script>
+</body>
+</html>

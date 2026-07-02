@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PharmaTrack – Daily Sales Report</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="brand-icon">💊</div><div><div class="brand-name">PharmaTrack</div><div class="brand-role">Staff Panel</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item" href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+      <div class="nav-section-label">Operations</div>
+      <a class="nav-item" href="billing.html"><span class="nav-icon">🧾</span> Billing</a>
+      <a class="nav-item" href="sales.html"><span class="nav-icon">📊</span> Sales Management</a>
+      <a class="nav-item" href="search.html"><span class="nav-icon">🔍</span> Search Medicine</a>
+      <a class="nav-item active"><span class="nav-icon">📅</span> Daily Sales Reports</a>
+    </nav>
+    <div class="sidebar-footer"><a class="nav-item" href="../admin/login.html" style="color:var(--danger)"><span class="nav-icon">🚪</span> Logout</a></div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-title">Daily Sales Reports</div>
+      <div class="topbar-actions">
+        <input type="date" id="reportDate" class="form-control" style="width:160px;padding:7px 10px;font-size:.85rem" onchange="loadReport()">
+        <button class="btn btn-primary btn-sm" onclick="printReport()">🖨️ Print</button>
+        <button class="btn btn-outline btn-sm" onclick="exportReport()">📤 Export</button>
+        <div class="avatar">PR</div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- Date Nav -->
+      <div class="card mb-3">
+        <div class="card-body" style="padding:14px 20px">
+          <div class="flex items-center justify-between">
+            <button class="btn btn-outline btn-sm" onclick="changeDay(-1)">← Previous Day</button>
+            <div style="text-align:center">
+              <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:700" id="displayDate">Today – January 16, 2025</div>
+              <div style="font-size:.8rem;color:var(--text-muted)">Shift: Morning (9:00 AM – 6:00 PM) · Staff: Priya Sharma</div>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="changeDay(1)">Next Day →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Stats -->
+      <div class="stats-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:20px;">
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">Total Revenue</div><div class="stat-icon green-icon">💰</div></div><div class="stat-value" id="statRev">₹18,450</div></div>
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">Bills Generated</div><div class="stat-icon blue-icon">🧾</div></div><div class="stat-value" id="statBills">64</div></div>
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">Items Sold</div><div class="stat-icon purple-icon">💊</div></div><div class="stat-value" id="statItems">218</div></div>
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">Avg Bill</div><div class="stat-icon orange-icon">📋</div></div><div class="stat-value" id="statAvg">₹288</div></div>
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">Returns</div><div class="stat-icon red-icon">↩️</div></div><div class="stat-value" id="statReturn">2</div></div>
+      </div>
+
+      <div class="grid-main-side">
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <!-- Hourly Chart -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">⏰ Hourly Sales Trend</div></div>
+            <div class="card-body">
+              <div class="chart-area" id="hourlyChart" style="height:160px"></div>
+            </div>
+          </div>
+
+          <!-- Bills Table -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">📋 Today's Bill Log</div></div>
+            <div class="card-body" style="padding:0">
+              <div class="table-wrapper" style="border:none;border-radius:0">
+                <table>
+                  <thead><tr><th>Time</th><th>Bill ID</th><th>Customer</th><th>Items</th><th>Amount</th><th>Mode</th><th>Status</th></tr></thead>
+                  <tbody id="dailyBillBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <!-- Payment Breakdown -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">💳 Payment Breakdown</div></div>
+            <div class="card-body" id="payBreakdown"></div>
+          </div>
+
+          <!-- Top Medicines Sold -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">🏆 Top Medicines Sold</div></div>
+            <div class="card-body" id="topMeds"></div>
+          </div>
+
+          <!-- Shift Summary -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">📝 Shift Summary</div></div>
+            <div class="card-body">
+              <div id="shiftSummary"></div>
+              <button class="btn btn-primary w-full mt-2" style="justify-content:center" onclick="submitSummary()">✅ Submit Day Report</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+let currentDate = new Date('2025-01-16');
+
+function changeDay(dir) {
+  currentDate.setDate(currentDate.getDate() + dir);
+  loadReport();
+}
+
+function loadReport() {
+  const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+  document.getElementById('displayDate').textContent = currentDate.toLocaleDateString('en-IN', opts);
+
+  // Randomize stats slightly per day
+  const seed = currentDate.getDate();
+  const rev = 12000 + seed * 450;
+  const bills = 40 + seed;
+  const items = bills * 3 + seed;
+  document.getElementById('statRev').textContent = formatCurrency(rev);
+  document.getElementById('statBills').textContent = bills;
+  document.getElementById('statItems').textContent = items;
+  document.getElementById('statAvg').textContent = formatCurrency(Math.round(rev / bills));
+  document.getElementById('statReturn').textContent = Math.floor(seed / 5);
+
+  renderHourlyChart(seed);
+  renderBills(seed);
+  renderPayments(seed);
+  renderTopMeds();
+  renderShiftSummary(rev, bills);
+}
+
+function renderHourlyChart(seed) {
+  const hours = ['9am','10am','11am','12pm','1pm','2pm','3pm','4pm','5pm'];
+  const vals = hours.map((_,i) => Math.floor(Math.random()*3000) + 500 + (i===3||i===4?2000:0));
+  const max = Math.max(...vals);
+  document.getElementById('hourlyChart').innerHTML = vals.map((v,i) => `
+    <div class="chart-bar-wrap">
+      <div class="chart-bar" style="height:${(v/max)*140}px;background:linear-gradient(180deg,var(--accent),var(--primary))" title="${formatCurrency(v)}"></div>
+      <div class="chart-label">${hours[i]}</div>
+    </div>`).join('');
+}
+
+function renderBills(seed) {
+  const times = ['9:12','9:34','10:05','10:28','11:02','11:45','12:10','12:38','1:15','1:52','2:30','3:08','3:45','4:22','5:10'];
+  const custs = ['Ramesh K','Meena D','Ajay S','Sunita V','Ravi P','Priya M','Deepak S','Neha J'];
+  const modes = ['Cash','UPI','Card','Credit'];
+  document.getElementById('dailyBillBody').innerHTML = times.map((t,i) => {
+    const amt = Math.floor(Math.random()*1200)+150;
+    return `<tr>
+      <td style="font-weight:600">${t} ${i<6?'AM':'PM'}</td>
+      <td style="font-family:var(--font-display);color:var(--primary);font-weight:700">INV24${String(i+1).padStart(2,'0')}</td>
+      <td>${custs[i%8]}</td>
+      <td>${Math.floor(Math.random()*5)+1}</td>
+      <td class="font-bold">${formatCurrency(amt)}</td>
+      <td><span class="badge badge-info">${modes[i%4]}</span></td>
+      <td><span class="badge ${i===7?'badge-warning':'badge-success'}">${i===7?'Pending':'Paid'}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderPayments(seed) {
+  const pay = [{name:'Cash',pct:48,color:'var(--primary)',amt:8856},{name:'UPI',pct:35,color:'var(--info)',amt:6457},{name:'Card',pct:12,color:'var(--purple)',amt:2214},{name:'Credit',pct:5,color:'var(--warning)',amt:922}];
+  document.getElementById('payBreakdown').innerHTML = pay.map(p => `
+    <div style="margin-bottom:14px">
+      <div class="flex justify-between mb-1">
+        <div class="flex items-center gap-1"><div style="width:10px;height:10px;border-radius:3px;background:${p.color}"></div><span class="text-sm font-bold">${p.name}</span></div>
+        <div class="text-sm"><span style="font-weight:700">${formatCurrency(p.amt)}</span> <span class="text-muted">(${p.pct}%)</span></div>
+      </div>
+      <div class="progress"><div class="progress-bar" style="width:${p.pct}%;background:${p.color}"></div></div>
+    </div>`).join('');
+}
+
+function renderTopMeds() {
+  const tops = [
+    {name:'Paracetamol 500mg', sold:42, rev:1197},{name:'Omeprazole 20mg', sold:28, rev:1904},
+    {name:'Cetirizine 10mg', sold:24, rev:528},{name:'Amoxicillin 250mg', sold:18, rev:1710},
+    {name:'Vitamin D3', sold:15, rev:525}
+  ];
+  document.getElementById('topMeds').innerHTML = tops.map((m,i) => `
+    <div class="flex items-center gap-2" style="padding:8px 0;border-bottom:1px solid var(--border)">
+      <div style="width:24px;height:24px;border-radius:50%;background:${['var(--accent)','var(--info)','var(--purple)','var(--warning)','var(--danger)'][i]};color:#fff;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0">${i+1}</div>
+      <div style="flex:1"><div class="text-sm font-bold">${m.name}</div><div class="text-xs text-muted">${m.sold} strips sold</div></div>
+      <div class="font-bold" style="color:var(--primary)">${formatCurrency(m.rev)}</div>
+    </div>`).join('');
+}
+
+function renderShiftSummary(rev, bills) {
+  document.getElementById('shiftSummary').innerHTML = `
+    ${[['Opening Balance','₹5,000'],['Total Sales',formatCurrency(rev)],['Total Expenses','₹0'],['Closing Balance',formatCurrency(rev+5000)],['Bills Generated',bills],['Returns / Refunds','2']].map(([k,v])=>`
+      <div class="flex justify-between" style="padding:6px 0;border-bottom:1px solid var(--border);font-size:.875rem">
+        <span style="color:var(--text-muted)">${k}</span><span style="font-weight:700">${v}</span>
+      </div>`).join('')}`;
+}
+
+function submitSummary() { showToast('Day report submitted to admin!','success'); }
+function printReport() { window.print(); }
+function exportReport() { showToast('Daily report exported!'); }
+
+// Init
+document.getElementById('reportDate').value = '2025-01-16';
+loadReport();
+</script>
+</body>
+</html>

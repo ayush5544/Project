@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PharmaTrack – Manage Supplier</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="brand-icon">💊</div><div><div class="brand-name">PharmaTrack</div><div class="brand-role">Admin Panel</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item" href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+      <div class="nav-section-label">Management</div>
+      <a class="nav-item" href="medicine.html"><span class="nav-icon">💊</span> Manage Medicine</a>
+      <a class="nav-item" href="staff.html"><span class="nav-icon">👥</span> Manage Staff</a>
+      <a class="nav-item active"><span class="nav-icon">🚛</span> Manage Supplier</a>
+      <a class="nav-item" href="reports.html"><span class="nav-icon">📊</span> Reports</a>
+    </nav>
+    <div class="sidebar-footer"><a class="nav-item" href="../admin/login.html" style="color:var(--danger)"><span class="nav-icon">🚪</span> Logout</a></div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-title">Manage Suppliers</div>
+      <div class="topbar-search"><span>🔍</span><input type="text" id="supSearch" placeholder="Search suppliers..." oninput="filterSuppliers()"></div>
+      <div class="topbar-actions"><button class="icon-btn">🔔<span class="notif-dot"></span></button><div class="avatar">AD</div></div>
+    </header>
+
+    <div class="page-content">
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px;">
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">Total Suppliers</div><div class="stat-icon green-icon">🚛</div></div><div class="stat-value">8</div></div>
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">Active</div><div class="stat-icon blue-icon">✅</div></div><div class="stat-value">6</div></div>
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">Pending Orders</div><div class="stat-icon orange-icon">📦</div></div><div class="stat-value">3</div></div>
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">Total Payable</div><div class="stat-icon red-icon">💸</div></div><div class="stat-value">₹85,500</div></div>
+      </div>
+
+      <div class="section-header">
+        <div><div class="section-title">Supplier Directory</div><div class="section-subtitle">Manage medicine suppliers and distributors</div></div>
+        <div class="flex gap-1">
+          <button class="btn btn-outline btn-sm">📤 Export</button>
+          <button class="btn btn-primary" onclick="openModal('addSupModal')">+ Add Supplier</button>
+        </div>
+      </div>
+
+      <!-- Supplier Cards -->
+      <div id="supCards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-bottom:24px;"></div>
+
+      <!-- Supplier Table -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">All Suppliers</div></div>
+        <div class="card-body" style="padding:0">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Supplier Name</th><th>Contact</th><th>City</th><th>GST No.</th><th>Balance</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="supTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order History from Suppliers -->
+      <div class="card mt-3">
+        <div class="card-header"><div class="card-title">Purchase Orders</div><button class="btn btn-primary btn-sm" onclick="showToast('Create PO form opened','info')">+ New PO</button></div>
+        <div class="card-body" style="padding:0">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table>
+              <thead><tr><th>Order ID</th><th>Supplier</th><th>Date</th><th>Items</th><th>Amount</th><th>Expected</th><th>Status</th></tr></thead>
+              <tbody id="ordersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD SUPPLIER MODAL -->
+<div class="modal-overlay" id="addSupModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">🚛 Add New Supplier</div><button class="modal-close" onclick="closeModal('addSupModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Company Name *</label><input class="form-control" id="supName" placeholder="e.g. MedSupplies Co."></div>
+        <div class="form-group"><label class="form-label">Contact Person</label><input class="form-control" id="supContact" placeholder="Name"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Phone</label><input class="form-control" id="supPhone" placeholder="10-digit number"></div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-control" id="supEmail" placeholder="email@example.com"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">City</label><input class="form-control" id="supCity" placeholder="City"></div>
+        <div class="form-group"><label class="form-label">GST Number</label><input class="form-control" id="supGST" placeholder="GST No."></div>
+      </div>
+      <div class="flex justify-between mt-2">
+        <button class="btn btn-outline" onclick="closeModal('addSupModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="addSupplier()">Save Supplier</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+let suppliers = [...PharmacyDB.suppliers];
+
+function renderSuppliers(data) {
+  document.getElementById('supCards').innerHTML = data.map(s => `
+    <div class="card" style="padding:20px;">
+      <div class="flex justify-between items-center mb-2">
+        <div>
+          <div style="font-family:var(--font-display);font-weight:700;font-size:1rem;">${s.name}</div>
+          <div class="text-xs text-muted">GST: ${s.gst}</div>
+        </div>
+        <span class="badge ${s.status==='Active'?'badge-success':'badge-danger'}">${s.status}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;">
+        <div style="padding:8px;background:var(--surface2);border-radius:6px"><div class="text-xs text-muted">Contact</div><div class="text-sm font-bold">${s.contact}</div></div>
+        <div style="padding:8px;background:var(--surface2);border-radius:6px"><div class="text-xs text-muted">City</div><div class="text-sm font-bold">${s.city}</div></div>
+        <div style="padding:8px;background:var(--surface2);border-radius:6px"><div class="text-xs text-muted">Phone</div><div class="text-sm font-bold">${s.phone}</div></div>
+        <div style="padding:8px;background:${s.balance>0?'#fef2f2':'#e6fff3'};border-radius:6px"><div class="text-xs text-muted">Balance Due</div><div class="text-sm font-bold" style="color:${s.balance>0?'var(--danger)':'var(--primary)'}">${formatCurrency(s.balance)}</div></div>
+      </div>
+      <div class="flex gap-1">
+        <button class="btn btn-outline btn-sm" style="flex:1;justify-content:center" onclick="showToast('Order placed to ${s.name}','success')">📦 Place Order</button>
+        <button class="btn btn-primary btn-sm" style="flex:1;justify-content:center" onclick="showToast('Payment recorded','success')">💰 Pay</button>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('supTableBody').innerHTML = data.map(s => `
+    <tr>
+      <td style="font-size:.8rem;color:var(--text-muted)">${s.id}</td>
+      <td><div class="font-bold">${s.name}</div><div class="text-xs text-muted">${s.email}</div></td>
+      <td>${s.contact}<br><span class="text-xs text-muted">${s.phone}</span></td>
+      <td>${s.city}</td>
+      <td style="font-size:.8rem">${s.gst}</td>
+      <td><span style="font-weight:700;color:${s.balance>0?'var(--danger)':'var(--primary)'}">${formatCurrency(s.balance)}</span></td>
+      <td><span class="badge ${s.status==='Active'?'badge-success':'badge-danger'}">${s.status}</span></td>
+      <td>
+        <div class="flex gap-1">
+          <button class="btn btn-outline btn-sm" onclick="showToast('Editing supplier','info')">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteSupplier('${s.id}')">🗑</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function renderOrders() {
+  document.getElementById('ordersBody').innerHTML = PharmacyDB.orders.map(o => `
+    <tr>
+      <td style="font-family:var(--font-display);font-weight:600;color:var(--primary)">${o.id}</td>
+      <td>${o.supplier}</td>
+      <td>${formatDate(o.date)}</td>
+      <td>${o.items} items</td>
+      <td class="font-bold">${formatCurrency(o.amount)}</td>
+      <td>${formatDate(o.expected)}</td>
+      <td><span class="badge ${o.status==='Delivered'?'badge-success':o.status==='In Transit'?'badge-info':'badge-warning'}">${o.status}</span></td>
+    </tr>`).join('');
+}
+
+function filterSuppliers() {
+  const q = document.getElementById('supSearch').value.toLowerCase();
+  renderSuppliers(q ? suppliers.filter(s => s.name.toLowerCase().includes(q) || s.city.toLowerCase().includes(q)) : suppliers);
+}
+
+function addSupplier() {
+  const name = document.getElementById('supName').value.trim();
+  if (!name) { showToast('Supplier name required','error'); return; }
+  suppliers.unshift({
+    id: genId('SUP'), name,
+    contact: document.getElementById('supContact').value || '—',
+    phone: document.getElementById('supPhone').value || '—',
+    email: document.getElementById('supEmail').value || '—',
+    city: document.getElementById('supCity').value || '—',
+    gst: document.getElementById('supGST').value || '—',
+    balance: 0, status: 'Active'
+  });
+  closeModal('addSupModal');
+  renderSuppliers(suppliers);
+  showToast(`${name} added!`);
+}
+
+function deleteSupplier(id) {
+  if (confirm('Remove supplier?')) {
+    suppliers = suppliers.filter(s => s.id !== id);
+    renderSuppliers(suppliers);
+    showToast('Supplier removed','error');
+  }
+}
+
+renderSuppliers(suppliers);
+renderOrders();
+</script>
+</body>
+</html>

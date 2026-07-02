@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PharmaTrack – Billing</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+.med-suggestion { position:absolute; top:100%; left:0; right:0; background:var(--surface); border:1.5px solid var(--primary-light); border-radius:0 0 var(--radius-sm) var(--radius-sm); z-index:100; max-height:200px; overflow-y:auto; box-shadow:var(--shadow); }
+.med-sugg-item { padding:10px 14px; cursor:pointer; font-size:.875rem; border-bottom:1px solid var(--border); transition:background .15s; }
+.med-sugg-item:hover { background:var(--accent-light); }
+.med-sugg-item:last-child { border-bottom:none; }
+.cart-item-row { display:grid; grid-template-columns:1fr 70px 80px 90px 36px; gap:8px; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); }
+.num-input { width:100%; text-align:center; border:1.5px solid var(--border); border-radius:6px; padding:6px; font-size:.875rem; outline:none; }
+.num-input:focus { border-color:var(--primary-light); }
+.receipt-line { display:flex; justify-content:space-between; padding:5px 0; font-size:.9rem; }
+.receipt-line.total { font-weight:700; font-size:1.1rem; color:var(--primary); padding-top:10px; border-top:2px solid var(--primary); }
+</style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="brand-icon">💊</div><div><div class="brand-name">PharmaTrack</div><div class="brand-role">Staff Panel</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item" href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+      <div class="nav-section-label">Operations</div>
+      <a class="nav-item active"><span class="nav-icon">🧾</span> Billing</a>
+      <a class="nav-item" href="sales.html"><span class="nav-icon">📊</span> Sales Management</a>
+      <a class="nav-item" href="search.html"><span class="nav-icon">🔍</span> Search Medicine</a>
+      <a class="nav-item" href="daily-sales.html"><span class="nav-icon">📅</span> Daily Sales</a>
+    </nav>
+    <div class="sidebar-footer"><a class="nav-item" href="../admin/login.html" style="color:var(--danger)"><span class="nav-icon">🚪</span> Logout</a></div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-title">🧾 New Bill – Counter Sales</div>
+      <div class="topbar-actions">
+        <button class="btn btn-outline btn-sm" onclick="holdBill()">⏸ Hold</button>
+        <button class="btn btn-outline btn-sm" onclick="clearCart()">🗑 Clear</button>
+        <div class="avatar">PR</div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="billing-layout" style="height:auto">
+        <!-- LEFT: Medicine Search + Cart -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+
+          <!-- Customer Info -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">👤 Customer Details</div></div>
+            <div class="card-body">
+              <div class="form-row" style="margin-bottom:0">
+                <div class="form-group" style="margin-bottom:0"><label class="form-label">Customer Name</label><input class="form-control" id="custName" placeholder="Walk-in customer"></div>
+                <div class="form-group" style="margin-bottom:0"><label class="form-label">Phone</label><input class="form-control" id="custPhone" placeholder="Optional"></div>
+                <div class="form-group" style="margin-bottom:0"><label class="form-label">Doctor</label><input class="form-control" id="doctorName" placeholder="Optional"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Medicine Search -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">💊 Add Medicine</div></div>
+            <div class="card-body">
+              <div style="position:relative">
+                <div class="search-input-wrap">
+                  <span>🔍</span>
+                  <input type="text" id="medSearchInput" placeholder="Search by name, batch, or ID..." oninput="searchMedicine()" autocomplete="off">
+                </div>
+                <div class="med-suggestion hidden" id="medSuggestions"></div>
+              </div>
+              <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap" id="quickMeds"></div>
+            </div>
+          </div>
+
+          <!-- Cart Items -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🛒 Cart Items <span id="cartCount" style="color:var(--text-muted);font-weight:400;font-size:.85rem">(0 items)</span></div>
+            </div>
+            <div class="card-body">
+              <div style="display:grid;grid-template-columns:1fr 70px 80px 90px 36px;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+                <div class="text-xs text-muted font-bold">MEDICINE</div>
+                <div class="text-xs text-muted font-bold" style="text-align:center">QTY</div>
+                <div class="text-xs text-muted font-bold" style="text-align:right">UNIT MRP</div>
+                <div class="text-xs text-muted font-bold" style="text-align:right">TOTAL</div>
+                <div></div>
+              </div>
+              <div id="cartBody" style="min-height:120px">
+                <div id="emptyCart" style="text-align:center;padding:40px;color:var(--text-muted)">
+                  <div style="font-size:2rem;margin-bottom:8px">🛒</div>
+                  <div>No items in cart. Search and add medicines above.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Receipt / Payment -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <!-- Bill Summary -->
+          <div class="card" style="position:sticky;top:80px">
+            <div class="card-header"><div class="card-title">🧾 Bill Summary</div></div>
+            <div class="card-body">
+              <div class="receipt-line"><span>Subtotal</span><span id="subtotal">₹0.00</span></div>
+              <div class="receipt-line"><span>GST (18%)</span><span id="gst">₹0.00</span></div>
+              <div class="receipt-line">
+                <span>Discount (%)</span>
+                <input type="number" id="discPct" value="0" min="0" max="100" oninput="recalculate()" style="width:60px;text-align:right;border:1.5px solid var(--border);border-radius:6px;padding:2px 6px;font-size:.875rem">
+              </div>
+              <div class="receipt-line"><span>Discount Amount</span><span id="discAmt" style="color:var(--warning)">-₹0.00</span></div>
+              <div class="receipt-line total"><span>NET TOTAL</span><span id="netTotal">₹0.00</span></div>
+
+              <div class="form-group mt-2">
+                <label class="form-label">Payment Mode</label>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                  <button class="mode-btn active" onclick="selectMode(this,'Cash')" style="padding:10px;border-radius:8px;border:2px solid var(--primary);background:var(--accent-light);color:var(--primary);font-weight:600;cursor:pointer">💵 Cash</button>
+                  <button class="mode-btn" onclick="selectMode(this,'UPI')" style="padding:10px;border-radius:8px;border:2px solid var(--border);background:var(--surface2);color:var(--text-secondary);font-weight:600;cursor:pointer">📱 UPI</button>
+                  <button class="mode-btn" onclick="selectMode(this,'Card')" style="padding:10px;border-radius:8px;border:2px solid var(--border);background:var(--surface2);color:var(--text-secondary);font-weight:600;cursor:pointer">💳 Card</button>
+                  <button class="mode-btn" onclick="selectMode(this,'Credit')" style="padding:10px;border-radius:8px;border:2px solid var(--border);background:var(--surface2);color:var(--text-secondary);font-weight:600;cursor:pointer">📋 Credit</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Amount Tendered (Cash)</label>
+                <input class="form-control" id="tendered" type="number" placeholder="0.00" oninput="calcChange()">
+              </div>
+              <div class="receipt-line" id="changeRow" style="display:none"><span style="color:var(--primary);font-weight:600">Change</span><span id="changeAmt" style="color:var(--primary);font-weight:700">₹0.00</span></div>
+
+              <button class="btn btn-primary w-full btn-lg mt-2" onclick="generateBill()" style="justify-content:center;background:linear-gradient(135deg,var(--primary),var(--primary-light))">
+                🧾 Generate Bill
+              </button>
+              <button class="btn btn-outline w-full mt-1" onclick="printBill()" style="justify-content:center">🖨️ Print</button>
+            </div>
+          </div>
+
+          <!-- Recent Bills Today -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">Today's Bills</div></div>
+            <div class="card-body" style="padding:0">
+              <div id="todayBills" style="max-height:280px;overflow-y:auto;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BILL GENERATED MODAL -->
+<div class="modal-overlay" id="billModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">✅ Bill Generated</div><button class="modal-close" onclick="closeModal('billModal');clearCart()">✕</button></div>
+    <div class="modal-body" id="billModalBody"></div>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+let cart = [];
+let payMode = 'Cash';
+let billCounter = 2406;
+
+// Quick medicine buttons
+const quickMeds = PharmacyDB.medicines.slice(0,6);
+document.getElementById('quickMeds').innerHTML = quickMeds.map(m => `
+  <button onclick="addToCart('${m.id}')" style="padding:6px 12px;border:1.5px solid var(--border);border-radius:20px;background:var(--surface2);font-size:.78rem;cursor:pointer;transition:all .2s" 
+  onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border)'">${m.name.split(' ')[0]}</button>`).join('');
+
+function searchMedicine() {
+  const q = document.getElementById('medSearchInput').value.toLowerCase();
+  const box = document.getElementById('medSuggestions');
+  if (!q) { box.classList.add('hidden'); return; }
+  const results = PharmacyDB.medicines.filter(m => m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q)).slice(0,6);
+  if (!results.length) { box.classList.add('hidden'); return; }
+  box.innerHTML = results.map(m => `
+    <div class="med-sugg-item" onclick="addToCart('${m.id}');document.getElementById('medSearchInput').value='';document.getElementById('medSuggestions').classList.add('hidden')">
+      <div style="display:flex;justify-content:space-between">
+        <strong>${m.name}</strong>
+        <span style="color:var(--primary);font-weight:700">${formatCurrency(m.mrp)}</span>
+      </div>
+      <div style="font-size:.75rem;color:var(--text-muted)">Batch: ${m.batch} | Stock: ${m.qty} | ${m.category}</div>
+    </div>`).join('');
+  box.classList.remove('hidden');
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('#medSearchInput') && !e.target.closest('#medSuggestions')) {
+    document.getElementById('medSuggestions').classList.add('hidden');
+  }
+});
+
+function addToCart(id) {
+  const med = PharmacyDB.medicines.find(m => m.id === id);
+  if (!med) return;
+  const existing = cart.find(c => c.id === id);
+  if (existing) { existing.qty = Math.min(existing.qty + 1, med.qty); }
+  else { cart.push({ id: med.id, name: med.name, mrp: med.mrp, qty: 1, maxQty: med.qty, batch: med.batch }); }
+  renderCart();
+  showToast(`${med.name.split(' ')[0]} added to cart`,'success');
+}
+
+function removeFromCart(id) { cart = cart.filter(c => c.id !== id); renderCart(); }
+
+function renderCart() {
+  document.getElementById('cartCount').textContent = `(${cart.length} item${cart.length!==1?'s':''})`;
+  const body = document.getElementById('cartBody');
+  if (!cart.length) {
+    body.innerHTML = `<div id="emptyCart" style="text-align:center;padding:40px;color:var(--text-muted)"><div style="font-size:2rem;margin-bottom:8px">🛒</div><div>No items in cart.</div></div>`;
+    recalculate(); return;
+  }
+  body.innerHTML = cart.map(c => `
+    <div class="cart-item-row">
+      <div>
+        <div style="font-weight:600;font-size:.875rem">${c.name}</div>
+        <div style="font-size:.72rem;color:var(--text-muted)">Batch: ${c.batch}</div>
+      </div>
+      <input class="num-input" type="number" value="${c.qty}" min="1" max="${c.maxQty}" onchange="updateQty('${c.id}',this.value)">
+      <div style="text-align:right;font-size:.875rem">${formatCurrency(c.mrp)}</div>
+      <div style="text-align:right;font-weight:700">${formatCurrency(c.mrp * c.qty)}</div>
+      <button onclick="removeFromCart('${c.id}')" style="width:28px;height:28px;border-radius:6px;background:#fef2f2;border:none;cursor:pointer;color:var(--danger);font-size:.9rem">✕</button>
+    </div>`).join('');
+  recalculate();
+}
+
+function updateQty(id, val) {
+  const item = cart.find(c => c.id === id);
+  if (item) item.qty = Math.max(1, Math.min(parseInt(val) || 1, item.maxQty));
+  recalculate();
+}
+
+function recalculate() {
+  const sub = cart.reduce((s,c) => s + c.mrp * c.qty, 0);
+  const gstRate = 0.18;
+  const gst = sub * gstRate;
+  const discPct = parseFloat(document.getElementById('discPct').value) || 0;
+  const disc = (sub + gst) * (discPct / 100);
+  const net = sub + gst - disc;
+  document.getElementById('subtotal').textContent = formatCurrency(sub);
+  document.getElementById('gst').textContent = formatCurrency(gst);
+  document.getElementById('discAmt').textContent = `-${formatCurrency(disc)}`;
+  document.getElementById('netTotal').textContent = formatCurrency(net);
+  calcChange();
+}
+
+function calcChange() {
+  const net = parseFloat(document.getElementById('netTotal').textContent.replace('₹','').replace(',','')) || 0;
+  const tendered = parseFloat(document.getElementById('tendered').value) || 0;
+  const changeRow = document.getElementById('changeRow');
+  if (tendered > 0 && tendered >= net) {
+    changeRow.style.display = 'flex';
+    document.getElementById('changeAmt').textContent = formatCurrency(tendered - net);
+  } else { changeRow.style.display = 'none'; }
+}
+
+function selectMode(btn, mode) {
+  payMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => {
+    b.style.borderColor = 'var(--border)'; b.style.background = 'var(--surface2)'; b.style.color = 'var(--text-secondary)';
+  });
+  btn.style.borderColor = 'var(--primary)'; btn.style.background = 'var(--accent-light)'; btn.style.color = 'var(--primary)';
+}
+
+function generateBill() {
+  if (!cart.length) { showToast('Cart is empty','error'); return; }
+  billCounter++;
+  const billId = `INV${billCounter}`;
+  const net = document.getElementById('netTotal').textContent;
+  const cust = document.getElementById('custName').value || 'Walk-in Customer';
+  document.getElementById('billModalBody').innerHTML = `
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="font-size:2.5rem">✅</div>
+      <div style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;color:var(--primary)">${billId}</div>
+      <div style="color:var(--text-muted)">Bill generated successfully</div>
+    </div>
+    <div style="background:var(--surface2);border-radius:var(--radius);padding:16px;">
+      ${[['Customer', cust],['Date', new Date().toLocaleDateString()],['Items', cart.length],['Payment', payMode],['Total', net]].map(([k,v])=>`
+        <div class="receipt-line"><span>${k}</span><span class="font-bold">${v}</span></div>`).join('')}
+    </div>
+    <div class="flex gap-1 mt-3">
+      <button class="btn btn-outline w-full" style="justify-content:center" onclick="printBill()">🖨️ Print</button>
+      <button class="btn btn-primary w-full" style="justify-content:center" onclick="closeModal('billModal');clearCart()">New Bill</button>
+    </div>`;
+  openModal('billModal');
+  renderTodayBills(billId, cust, net);
+}
+
+function clearCart() { cart = []; document.getElementById('discPct').value = 0; renderCart(); }
+function holdBill() { showToast('Bill put on hold','info'); }
+function printBill() { showToast('Printing...','info'); setTimeout(()=>showToast('Sent to printer!','success'),800); }
+
+function renderTodayBills(newId, cust, amt) {
+  const list = document.getElementById('todayBills');
+  const item = document.createElement('div');
+  item.style.cssText = 'padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center';
+  item.innerHTML = `
+    <div><div style="font-weight:600;font-size:.875rem">${newId}</div><div style="font-size:.75rem;color:var(--text-muted)">${cust}</div></div>
+    <div style="text-align:right"><div style="font-weight:700;color:var(--primary)">${amt}</div><span class="badge badge-success" style="font-size:.65rem">Paid</span></div>`;
+  list.prepend(item);
+}
+
+// Init today's bills
+PharmacyDB.bills.forEach(b => {
+  const list = document.getElementById('todayBills');
+  const item = document.createElement('div');
+  item.style.cssText = 'padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center';
+  item.innerHTML = `
+    <div><div style="font-weight:600;font-size:.875rem">${b.id}</div><div style="font-size:.75rem;color:var(--text-muted)">${b.customer}</div></div>
+    <div style="text-align:right"><div style="font-weight:700;color:var(--primary)">${formatCurrency(b.total)}</div><span class="badge ${b.status==='Paid'?'badge-success':'badge-warning'}" style="font-size:.65rem">${b.status}</span></div>`;
+  list.appendChild(item);
+});
+</script>
+</body>
+</html>

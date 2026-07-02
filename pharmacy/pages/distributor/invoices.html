@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PharmaTrack – Invoices</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="brand-icon">💊</div><div><div class="brand-name">PharmaTrack</div><div class="brand-role">Distributor</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item" href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+      <div class="nav-section-label">Operations</div>
+      <a class="nav-item" href="orders.html"><span class="nav-icon">📦</span> Orders Manager</a>
+      <a class="nav-item active"><span class="nav-icon">🧾</span> Invoices</a>
+      <a class="nav-item" href="delivery.html"><span class="nav-icon">🚚</span> Delivery Updates</a>
+    </nav>
+    <div class="sidebar-footer"><a class="nav-item" href="../admin/login.html" style="color:var(--danger)"><span class="nav-icon">🚪</span> Logout</a></div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-title">Invoices</div>
+      <div class="topbar-search"><span>🔍</span><input type="text" id="invSearch" placeholder="Search invoice, pharmacy..." oninput="filterInvoices()"></div>
+      <div class="topbar-actions">
+        <button class="icon-btn">🔔<span class="notif-dot"></span></button>
+        <div class="avatar" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)">DT</div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px;">
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">Total Invoiced</div><div class="stat-icon green-icon">🧾</div></div><div class="stat-value">₹2.4L</div><div class="stat-change up">↑ 14%</div></div>
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">Paid</div><div class="stat-icon blue-icon">✅</div></div><div class="stat-value">₹1.8L</div></div>
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">Outstanding</div><div class="stat-icon red-icon">⏳</div></div><div class="stat-value">₹60,000</div><div class="stat-change down">↑ overdue: 2</div></div>
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">This Month</div><div class="stat-icon purple-icon">📅</div></div><div class="stat-value">22 invoices</div></div>
+      </div>
+
+      <div class="section-header">
+        <div class="tabs" style="margin-bottom:0">
+          <button class="tab active" onclick="filterByStatus('all',this)">All</button>
+          <button class="tab" onclick="filterByStatus('Paid',this)">✅ Paid</button>
+          <button class="tab" onclick="filterByStatus('Unpaid',this)">⏳ Unpaid</button>
+          <button class="tab" onclick="filterByStatus('Overdue',this)">⚠️ Overdue</button>
+        </div>
+        <div class="flex gap-1">
+          <button class="btn btn-outline btn-sm" onclick="showToast('Bulk reminder sent','info')">📧 Send Reminders</button>
+          <button class="btn btn-primary" onclick="openModal('newInvModal')">+ New Invoice</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body" style="padding:0">
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table>
+              <thead>
+                <tr><th>Invoice ID</th><th>Pharmacy</th><th>Order Ref</th><th>Issue Date</th><th>Due Date</th><th>Amount</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="invBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NEW INVOICE MODAL -->
+<div class="modal-overlay" id="newInvModal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header"><div class="modal-title">🧾 Create New Invoice</div><button class="modal-close" onclick="closeModal('newInvModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Pharmacy Name *</label><input class="form-control" id="iPharm" placeholder="e.g. City Pharmacy"></div>
+        <div class="form-group"><label class="form-label">Order Reference</label><input class="form-control" id="iRef" placeholder="ORD2401"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Issue Date</label><input class="form-control" type="date" id="iIssue"></div>
+        <div class="form-group"><label class="form-label">Due Date</label><input class="form-control" type="date" id="iDue"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Amount (₹) *</label><input class="form-control" type="number" id="iAmount" placeholder="0.00"></div>
+      <div class="flex justify-between mt-2">
+        <button class="btn btn-outline" onclick="closeModal('newInvModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="createInvoice()">Create Invoice</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW INVOICE MODAL -->
+<div class="modal-overlay" id="viewInvModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header"><div class="modal-title">🧾 Invoice Details</div><button class="modal-close" onclick="closeModal('viewInvModal')">✕</button></div>
+    <div class="modal-body" id="invDetailBody"></div>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+let invoices = [
+  {id:'INVD2401',pharmacy:'PharmaTrack Main',ref:'ORD2401',issue:'2025-01-14',due:'2025-01-28',amount:45000,status:'Paid'},
+  {id:'INVD2402',pharmacy:'City Medicals',ref:'ORD2402',issue:'2025-01-15',due:'2025-01-29',amount:28500,status:'Unpaid'},
+  {id:'INVD2403',pharmacy:'Apollo Pharmacy',ref:'ORD2403',issue:'2025-01-16',due:'2025-01-30',amount:12000,status:'Unpaid'},
+  {id:'INVD2404',pharmacy:'MedPlus Store',ref:'ORD2404',issue:'2025-01-16',due:'2025-01-22',amount:67000,status:'Overdue'},
+  {id:'INVD2405',pharmacy:'HealthPlus Pharmacy',ref:'ORD2405',issue:'2025-01-12',due:'2025-01-26',amount:32000,status:'Paid'},
+  {id:'INVD2406',pharmacy:'Green Cross Medical',ref:'ORD2406',issue:'2025-01-05',due:'2025-01-12',amount:8500,status:'Overdue'},
+];
+
+let statusFilter = 'all';
+
+function renderInvoices(data) {
+  const colors = {Paid:'badge-success',Unpaid:'badge-warning',Overdue:'badge-danger'};
+  document.getElementById('invBody').innerHTML = data.map(inv => `
+    <tr>
+      <td style="font-family:var(--font-display);font-weight:700;color:var(--info)">${inv.id}</td>
+      <td class="font-bold">${inv.pharmacy}</td>
+      <td><span class="badge badge-gray">${inv.ref}</span></td>
+      <td>${formatDate(inv.issue)}</td>
+      <td style="color:${inv.status==='Overdue'?'var(--danger)':'inherit'}">${formatDate(inv.due)}</td>
+      <td class="font-bold">${formatCurrency(inv.amount)}</td>
+      <td><span class="badge ${colors[inv.status]}">${inv.status}</span></td>
+      <td>
+        <div class="flex gap-1">
+          <button class="btn btn-outline btn-sm" onclick="viewInvoice('${inv.id}')">👁 View</button>
+          <button class="btn btn-primary btn-sm" onclick="showToast('Downloading PDF...','info')">📥 PDF</button>
+          ${inv.status!=='Paid'?`<button class="btn btn-accent btn-sm" onclick="markPaid('${inv.id}')">✅ Mark Paid</button>`:''}
+        </div>
+      </td>
+    </tr>`).join('') || `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted)">No invoices found</td></tr>`;
+}
+
+function viewInvoice(id) {
+  const inv = invoices.find(x => x.id === id);
+  document.getElementById('invDetailBody').innerHTML = `
+    <div style="border:1px dashed var(--border);border-radius:var(--radius);padding:20px">
+      <div style="text-align:center;margin-bottom:16px">
+        <div style="font-family:var(--font-display);font-size:1.3rem;font-weight:700;color:var(--info)">🚚 PharmaTrack Distribution</div>
+        <div style="font-size:.85rem;color:var(--text-muted)">Tax Invoice</div>
+        <div style="font-size:1rem;font-weight:700;margin-top:6px">${inv.id}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+        ${[['Billed To',inv.pharmacy],['Order Ref',inv.ref],['Issue Date',formatDate(inv.issue)],['Due Date',formatDate(inv.due)]].map(([k,v])=>`
+          <div><div class="text-xs text-muted">${k}</div><div class="font-bold text-sm">${v}</div></div>`).join('')}
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:12px">
+        <div class="receipt-line"><span>Goods Subtotal</span><span>${formatCurrency(inv.amount*0.85)}</span></div>
+        <div class="receipt-line"><span>GST (18%)</span><span>${formatCurrency(inv.amount*0.15)}</span></div>
+        <div class="receipt-line" style="font-weight:700;font-size:1.1rem;color:var(--info);padding-top:10px;border-top:2px solid var(--info)"><span>TOTAL DUE</span><span>${formatCurrency(inv.amount)}</span></div>
+      </div>
+      <div style="text-align:center;margin-top:14px">
+        <span class="badge ${inv.status==='Paid'?'badge-success':inv.status==='Overdue'?'badge-danger':'badge-warning'}" style="padding:6px 16px;font-size:.8rem">${inv.status}</span>
+      </div>
+    </div>
+    <div class="flex gap-1 mt-2">
+      <button class="btn btn-outline w-full" style="justify-content:center" onclick="showToast('PDF downloaded','success')">📥 Download PDF</button>
+      ${inv.status!=='Paid'?`<button class="btn btn-primary w-full" style="justify-content:center" onclick="markPaid('${inv.id}');closeModal('viewInvModal')">✅ Mark Paid</button>`:''}
+    </div>`;
+  openModal('viewInvModal');
+}
+
+function markPaid(id) {
+  invoices = invoices.map(i => i.id===id ? {...i, status:'Paid'} : i);
+  filterInvoices();
+  showToast(`${id} marked as paid!`,'success');
+}
+
+function filterInvoices() {
+  const q = document.getElementById('invSearch').value.toLowerCase();
+  let data = invoices.filter(i => statusFilter==='all' || i.status===statusFilter);
+  if (q) data = data.filter(i => i.id.toLowerCase().includes(q) || i.pharmacy.toLowerCase().includes(q));
+  renderInvoices(data);
+}
+
+function filterByStatus(status, btn) {
+  statusFilter = status;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  filterInvoices();
+}
+
+function createInvoice() {
+  const pharm = document.getElementById('iPharm').value.trim();
+  if (!pharm) { showToast('Pharmacy name required','error'); return; }
+  invoices.unshift({
+    id: genId('INVD'),
+    pharmacy: pharm,
+    ref: document.getElementById('iRef').value || '—',
+    issue: document.getElementById('iIssue').value || new Date().toISOString().split('T')[0],
+    due: document.getElementById('iDue').value || '',
+    amount: parseFloat(document.getElementById('iAmount').value) || 0,
+    status: 'Unpaid'
+  });
+  closeModal('newInvModal');
+  filterInvoices();
+  showToast('Invoice created!','success');
+}
+
+renderInvoices(invoices);
+</script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PharmaTrack – Staff Dashboard</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="brand-icon">💊</div><div><div class="brand-name">PharmaTrack</div><div class="brand-role">Staff Panel</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item active"><span class="nav-icon">🏠</span> Dashboard</a>
+      <div class="nav-section-label">Operations</div>
+      <a class="nav-item" href="billing.html"><span class="nav-icon">🧾</span> Billing</a>
+      <a class="nav-item" href="sales.html"><span class="nav-icon">📊</span> Sales Management</a>
+      <a class="nav-item" href="search.html"><span class="nav-icon">🔍</span> Search Medicine</a>
+      <a class="nav-item" href="daily-sales.html"><span class="nav-icon">📅</span> Daily Sales Reports</a>
+    </nav>
+    <div class="sidebar-footer"><a class="nav-item" href="../admin/login.html" style="color:var(--danger)"><span class="nav-icon">🚪</span> Logout</a></div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-title">Good Morning, Priya 👋</div>
+      <div class="topbar-search"><span>🔍</span><input type="text" placeholder="Search medicines, bills..."></div>
+      <div class="topbar-actions">
+        <button class="icon-btn">🔔<span class="notif-dot"></span></button>
+        <div class="avatar">PR</div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- Shift banner -->
+      <div class="alert alert-info">
+        🕐 You're on <strong>Morning Shift</strong> (9:00 AM – 6:00 PM) · Counter #2 · 4 bills pending review from yesterday.
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:20px;">
+        <div class="stat-card">
+          <div class="stat-header"><div class="stat-label">Today's Sales</div><div class="stat-icon green-icon">💰</div></div>
+          <div class="stat-value">₹6,240</div>
+          <div class="stat-change up">↑ since 9 AM</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><div class="stat-label">Bills Generated</div><div class="stat-icon blue-icon">🧾</div></div>
+          <div class="stat-value">23</div>
+          <div class="stat-change up">↑ 4 in last hour</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><div class="stat-label">Items Sold</div><div class="stat-icon purple-icon">💊</div></div>
+          <div class="stat-value">87</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><div class="stat-label">Avg Bill Value</div><div class="stat-icon orange-icon">📋</div></div>
+          <div class="stat-value">₹271</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><div class="stat-label">Pending Bills</div><div class="stat-icon red-icon">⏳</div></div>
+          <div class="stat-value" style="color:var(--danger)">4</div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="card mb-3">
+        <div class="card-header"><div class="card-title">⚡ Quick Actions</div></div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;">
+            <a href="billing.html" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px;border-radius:var(--radius);background:var(--accent-light);transition:transform .2s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+              <div style="font-size:1.6rem">🧾</div>
+              <div style="font-weight:600;font-size:.85rem;color:var(--primary)">New Bill</div>
+            </a>
+            <a href="search.html" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px;border-radius:var(--radius);background:#eff6ff;transition:transform .2s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+              <div style="font-size:1.6rem">🔍</div>
+              <div style="font-weight:600;font-size:.85rem;color:var(--info)">Find Medicine</div>
+            </a>
+            <a href="sales.html" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px;border-radius:var(--radius);background:#f5f3ff;transition:transform .2s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+              <div style="font-size:1.6rem">📊</div>
+              <div style="font-weight:600;font-size:.85rem;color:var(--purple)">View Sales</div>
+            </a>
+            <a href="daily-sales.html" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px;border-radius:var(--radius);background:#fffbeb;transition:transform .2s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+              <div style="font-size:1.6rem">📅</div>
+              <div style="font-weight:600;font-size:.85rem;color:#b45309">Daily Report</div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-main-side">
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <!-- Hourly performance -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">⏰ Today's Hourly Sales</div></div>
+            <div class="card-body">
+              <div class="chart-area" id="hourlyChart"></div>
+            </div>
+          </div>
+
+          <!-- Recent bills handled by this staff -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🧾 My Recent Bills</div>
+              <a href="sales.html" class="btn btn-outline btn-sm">View All</a>
+            </div>
+            <div class="card-body" style="padding:0">
+              <div class="table-wrapper" style="border:none;border-radius:0">
+                <table>
+                  <thead><tr><th>Bill ID</th><th>Customer</th><th>Time</th><th>Items</th><th>Amount</th><th>Status</th></tr></thead>
+                  <tbody id="myBillsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <!-- Low stock quick alert -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">⚠️ Low Stock Alerts</div></div>
+            <div class="card-body" id="lowStockList"></div>
+          </div>
+
+          <!-- My performance -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">🎯 My Performance</div></div>
+            <div class="card-body">
+              <div style="margin-bottom:14px">
+                <div class="flex justify-between mb-1"><span class="text-sm font-bold">Daily Target</span><span class="text-sm text-muted">₹6,240 / ₹8,000</span></div>
+                <div class="progress"><div class="progress-bar" style="width:78%;background:var(--primary)"></div></div>
+              </div>
+              <div style="margin-bottom:14px">
+                <div class="flex justify-between mb-1"><span class="text-sm font-bold">Bills Target</span><span class="text-sm text-muted">23 / 30</span></div>
+                <div class="progress"><div class="progress-bar" style="width:76%;background:var(--info)"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-sm font-bold">Customer Rating</span><span class="text-sm text-muted">4.8 / 5.0</span></div>
+                <div class="progress"><div class="progress-bar" style="width:96%;background:var(--accent)"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shift info -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">🕐 Shift Details</div></div>
+            <div class="card-body">
+              <div id="shiftInfo"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+// Hourly chart
+const hours = ['9am','10am','11am','12pm','1pm','2pm'];
+const vals = [820, 1340, 1890, 950, 760, 480];
+const max = Math.max(...vals);
+document.getElementById('hourlyChart').innerHTML = vals.map((v,i) => `
+  <div class="chart-bar-wrap">
+    <div style="font-size:.68rem;color:var(--text-muted);margin-bottom:4px">₹${v}</div>
+    <div class="chart-bar" style="height:${(v/max)*160}px"></div>
+    <div class="chart-label">${hours[i]}</div>
+  </div>`).join('');
+
+// My recent bills
+const myBills = [
+  {id:'INV2423', cust:'Ramesh Kumar', time:'11:42 AM', items:3, amt:456, status:'Paid'},
+  {id:'INV2422', cust:'Meena Devi', time:'11:15 AM', items:2, amt:289, status:'Paid'},
+  {id:'INV2421', cust:'Ajay Singh', time:'10:50 AM', items:5, amt:1240, status:'Pending'},
+  {id:'INV2420', cust:'Sunita Verma', time:'10:20 AM', items:1, amt:95, status:'Paid'},
+  {id:'INV2419', cust:'Ravi Patel', time:'9:48 AM', items:4, amt:680, status:'Paid'},
+];
+document.getElementById('myBillsBody').innerHTML = myBills.map(b => `
+  <tr>
+    <td style="font-family:var(--font-display);font-weight:700;color:var(--primary)">${b.id}</td>
+    <td class="font-bold">${b.cust}</td>
+    <td>${b.time}</td>
+    <td>${b.items}</td>
+    <td class="font-bold">${formatCurrency(b.amt)}</td>
+    <td><span class="badge ${b.status==='Paid'?'badge-success':'badge-warning'}">${b.status}</span></td>
+  </tr>`).join('');
+
+// Low stock from shared data
+const lowStock = PharmacyDB.medicines.filter(m => m.qty <= m.minQty);
+document.getElementById('lowStockList').innerHTML = lowStock.length ? lowStock.map(m => `
+  <div class="flex justify-between items-center" style="padding:10px 0;border-bottom:1px solid var(--border)">
+    <div><div class="font-bold text-sm">${m.name}</div><div class="text-xs text-muted">${m.category}</div></div>
+    <span class="badge badge-danger">${m.qty} left</span>
+  </div>`).join('') : '<div class="text-muted text-sm" style="padding:8px 0">All stock levels healthy ✅</div>';
+
+// Shift info
+document.getElementById('shiftInfo').innerHTML = `
+  ${[['Staff Name','Priya Sharma'],['Role','Pharmacist'],['Shift','Morning (9 AM – 6 PM)'],['Counter','#2'],['Checked In','9:02 AM']].map(([k,v])=>`
+    <div class="flex justify-between" style="padding:6px 0;border-bottom:1px solid var(--border);font-size:.85rem">
+      <span style="color:var(--text-muted)">${k}</span><span style="font-weight:700">${v}</span>
+    </div>`).join('')}`;
+</script>
+</body>
+</html>

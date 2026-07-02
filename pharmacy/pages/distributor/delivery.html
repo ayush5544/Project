@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PharmaTrack – Delivery Updates</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="brand-icon">💊</div><div><div class="brand-name">PharmaTrack</div><div class="brand-role">Distributor</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item" href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+      <div class="nav-section-label">Operations</div>
+      <a class="nav-item" href="orders.html"><span class="nav-icon">📦</span> Orders Manager</a>
+      <a class="nav-item" href="invoices.html"><span class="nav-icon">🧾</span> Invoices</a>
+      <a class="nav-item active"><span class="nav-icon">🚚</span> Delivery Updates</a>
+    </nav>
+    <div class="sidebar-footer"><a class="nav-item" href="../admin/login.html" style="color:var(--danger)"><span class="nav-icon">🚪</span> Logout</a></div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-title">Delivery Updates</div>
+      <div class="topbar-search"><span>🔍</span><input type="text" id="delSearch" placeholder="Search delivery, driver..." oninput="filterDeliveries()"></div>
+      <div class="topbar-actions">
+        <button class="icon-btn">🔔<span class="notif-dot"></span></button>
+        <div class="avatar" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)">DT</div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px;">
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">Out for Delivery</div><div class="stat-icon blue-icon">🚚</div></div><div class="stat-value">5</div></div>
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">Delivered Today</div><div class="stat-icon green-icon">✅</div></div><div class="stat-value">9</div><div class="stat-change up">↑ on time: 8</div></div>
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">Delayed</div><div class="stat-icon red-icon">⚠️</div></div><div class="stat-value">1</div></div>
+        <div class="stat-card"><div class="stat-header"><div class="stat-label">Active Drivers</div><div class="stat-icon purple-icon">🧑‍✈️</div></div><div class="stat-value">4</div></div>
+      </div>
+
+      <div class="grid-main-side">
+        <!-- Deliveries List -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">📍 Live Deliveries</div></div>
+          <div class="card-body" style="padding:0">
+            <div class="table-wrapper" style="border:none;border-radius:0">
+              <table>
+                <thead><tr><th>Order</th><th>Pharmacy</th><th>Driver</th><th>ETA</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="delivBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Drivers -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">🧑‍✈️ Drivers on Duty</div></div>
+          <div class="card-body" id="driversList"></div>
+        </div>
+      </div>
+
+      <!-- Tracking Detail -->
+      <div class="card mt-3">
+        <div class="card-header"><div class="card-title">📦 Order Tracking – ORD2402</div></div>
+        <div class="card-body">
+          <div class="track-steps">
+            <div class="track-step done">
+              <div class="track-dot">✓</div>
+              <div><div class="font-bold">Order Confirmed</div><div class="text-xs text-muted">Jan 15, 2025 – 10:30 AM</div></div>
+            </div>
+            <div class="track-step done">
+              <div class="track-dot">✓</div>
+              <div><div class="font-bold">Packed & Ready</div><div class="text-xs text-muted">Jan 15, 2025 – 2:15 PM</div></div>
+            </div>
+            <div class="track-step done">
+              <div class="track-dot">✓</div>
+              <div><div class="font-bold">Dispatched from Warehouse</div><div class="text-xs text-muted">Jan 16, 2025 – 8:00 AM</div></div>
+            </div>
+            <div class="track-step current">
+              <div class="track-dot">🚚</div>
+              <div><div class="font-bold">Out for Delivery</div><div class="text-xs text-muted">Jan 16, 2025 – 11:45 AM · Driver: Suresh Yadav</div></div>
+            </div>
+            <div class="track-step">
+              <div class="track-dot">📍</div>
+              <div><div class="font-bold" style="color:var(--text-muted)">Delivered</div><div class="text-xs text-muted">Expected by 6:00 PM today</div></div>
+            </div>
+          </div>
+          <div class="flex gap-1 mt-3">
+            <button class="btn btn-primary" onclick="showToast('Live location shared','info')">📍 Share Live Location</button>
+            <button class="btn btn-outline" onclick="showToast('Calling driver...','info')">📞 Call Driver</button>
+            <button class="btn btn-accent" onclick="showToast('Customer notified via SMS','success')">💬 Notify Pharmacy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- UPDATE STATUS MODAL -->
+<div class="modal-overlay" id="updateModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">🚚 Update Delivery Status</div><button class="modal-close" onclick="closeModal('updateModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">New Status</label>
+        <select class="form-control" id="newStatus">
+          <option>Out for Delivery</option><option>Delivered</option><option>Delayed</option><option>Failed Attempt</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Notes</label><textarea class="form-control" id="statusNote" rows="3" placeholder="e.g. Customer not available, rescheduled..."></textarea></div>
+      <div class="flex justify-between mt-2">
+        <button class="btn btn-outline" onclick="closeModal('updateModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveStatus()">Update Status</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+let deliveries = [
+  {order:'ORD2402',pharmacy:'City Medicals',driver:'Suresh Yadav',eta:'6:00 PM',status:'Out for Delivery'},
+  {order:'ORD2404',pharmacy:'MedPlus Store',driver:'Vikas Rao',eta:'4:30 PM',status:'Out for Delivery'},
+  {order:'ORD2407',pharmacy:'Apollo Pharmacy',driver:'Anil Kumar',eta:'5:15 PM',status:'Delayed'},
+  {order:'ORD2401',pharmacy:'PharmaTrack Main',driver:'Suresh Yadav',eta:'Delivered',status:'Delivered'},
+  {order:'ORD2405',pharmacy:'HealthPlus Pharmacy',driver:'Vikas Rao',eta:'Delivered',status:'Delivered'},
+];
+
+function renderDeliveries(data) {
+  const colors = {'Out for Delivery':'badge-info',Delivered:'badge-success',Delayed:'badge-danger','Failed Attempt':'badge-warning'};
+  document.getElementById('delivBody').innerHTML = data.map(d => `
+    <tr>
+      <td style="font-family:var(--font-display);font-weight:700;color:var(--info)">${d.order}</td>
+      <td class="font-bold">${d.pharmacy}</td>
+      <td>${d.driver}</td>
+      <td>${d.eta}</td>
+      <td><span class="badge ${colors[d.status]}">${d.status}</span></td>
+      <td><button class="btn btn-outline btn-sm" onclick="openModal('updateModal')">Update</button></td>
+    </tr>`).join('');
+}
+
+function filterDeliveries() {
+  const q = document.getElementById('delSearch').value.toLowerCase();
+  const data = q ? deliveries.filter(d => d.order.toLowerCase().includes(q) || d.pharmacy.toLowerCase().includes(q) || d.driver.toLowerCase().includes(q)) : deliveries;
+  renderDeliveries(data);
+}
+
+function saveStatus() {
+  closeModal('updateModal');
+  showToast('Delivery status updated!','success');
+}
+
+// Drivers
+const drivers = [
+  {name:'Suresh Yadav', deliveries:2, status:'Active', vehicle:'DL-01-AB-1234'},
+  {name:'Vikas Rao', deliveries:2, status:'Active', vehicle:'DL-02-CD-5678'},
+  {name:'Anil Kumar', deliveries:1, status:'Delayed', vehicle:'DL-03-EF-9012'},
+  {name:'Ramesh Singh', deliveries:0, status:'Available', vehicle:'DL-04-GH-3456'},
+];
+document.getElementById('driversList').innerHTML = drivers.map((d,i) => `
+  <div class="flex items-center gap-2" style="padding:10px 0;border-bottom:1px solid var(--border)">
+    <div style="width:36px;height:36px;border-radius:50%;background:${['#3b82f6','#8b5cf6','#f59e0b','#1a6b3c'][i]};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem">${d.name.split(' ').map(n=>n[0]).join('')}</div>
+    <div style="flex:1"><div class="font-bold text-sm">${d.name}</div><div class="text-xs text-muted">${d.vehicle}</div></div>
+    <div style="text-align:right">
+      <span class="badge ${d.status==='Active'?'badge-success':d.status==='Delayed'?'badge-danger':'badge-gray'}">${d.status}</span>
+      <div class="text-xs text-muted mt-1">${d.deliveries} active</div>
+    </div>
+  </div>`).join('');
+
+renderDeliveries(deliveries);
+</script>
+</body>
+</html>
